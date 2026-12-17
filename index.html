@@ -1451,6 +1451,26 @@
             renderCart();
             lucide.createIcons();
         };
+        async function loadFromSheet() {
+    if (!DEFAULT_SHEET_URL) return;
+    try {
+      const res = await fetch(`${DEFAULT_SHEET_URL}?t=${Date.now()}`);
+      const data = await res.json();
+      if (data.status === "ok" && Array.isArray(data.stok)) {
+        items = data.stok; // sesuaikan dengan nama variabel array stok Anda
+        localStorage.setItem('luminous_items', JSON.stringify(items)); // sesuaikan key localStorage
+        if (typeof renderStockTable === 'function') renderStockTable();
+        if (typeof renderRestockOptions === 'function') renderRestockOptions();
+        if (typeof renderMenuButtons === 'function') renderMenuButtons();
+      }
+    } catch (err) {
+      console.error("Gagal memuat data dari Google Sheets:", err);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadFromSheet();
+  });
     </script>
 </body>
 </html>
