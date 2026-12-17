@@ -714,26 +714,51 @@
                 if (showFeedback) showToast('URL Google Sheets belum diisi di Setup!');
                 return;
             }
+            const btnSync = document.getElementById('btnSyncNow');
+            const iconSync = btnSync ? btnSync.querySelector('i, svg') : null;
+            if (btnSync && showFeedback) {
+                btnSync.disabled = true;
+                btnSync.classList.add('opacity-70');
+                if (iconSync) iconSync.classList.add('animate-spin');
+            }
             try {
-                const res = await fetch(`${url}?t=${Date.now()}`);
+                const res = await fetch(`${url}?t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                if (data && data.status === 'ok' && Array.isArray(data.stok)) {
-                    items = data.stok.map(s => ({
-                        id: s.id,
+                const rawList = Array.isArray(data)
+                    ? data
+                    : (Array.isArray(data.stok) ? data.stok : (Array.isArray(data.items) ? data.items : null));
+
+                if (rawList) {
+                    items = rawList.map(s => ({
+                        id: s.id || ('itm-' + Math.random().toString(36).slice(2, 8)),
                         name: s.name || s.nama || '',
                         category: s.category || s.kategori || 'Lainnya',
                         cost: Number(s.cost ?? s.hargaDasar) || 0,
                         price: Number(s.price ?? s.hargaJual) || 0,
                         stock: Number(s.stock ?? s.stok) || 0
-                    }));
+                    })).filter(i => i.name);
                     saveData();
                     renderStock();
                     renderMenuButtons();
-                    if (showFeedback) showToast('Data berhasil disinkronkan dari Google Sheets!');
+                    if (showFeedback) showToast(`Berhasil sinkronkan ${items.length} barang!`);
+                } else if (showFeedback) {
+                    showToast('Format data dari Google Sheets tidak dikenali!');
                 }
             } catch (err) {
                 console.error('Gagal memuat data dari Google Sheets:', err);
-                if (showFeedback) showToast('Gagal menarik data dari Google Sheets!');
+                if (showFeedback) showToast('Gagal menarik data! Pastikan akses Web App "Anyone".');
+            } finally {
+                if (btnSync && showFeedback) {
+                    btnSync.disabled = false;
+                    btnSync.classList.remove('opacity-70');
+                    const curIcon = btnSync.querySelector('i, svg');
+                    if (curIcon) curIcon.classList.remove('animate-spin');
+                }
             }
         }
 
@@ -1489,42 +1514,7 @@
             // Otomatis tarik data terbaru dari Google Sheets saat baru dibuka
             loadFromSheet(false);
         };
-        async function loadFromSheet() {
-  if (!DEFAULT_SHEET_URL) {
-    console.warn("DEFAULT_SHEET_URL masih kosong!");
-    return;
-  }
-  try {
-    const res = await fetch(`${DEFAULT_SHEET_URL}?t=${Date.now()}`);
-    const data = await res.json();
-    console.log("Data dari Sheet:", data); // cek di Console
-
-    if (data.status === "ok" && Array.isArray(data.stok)) {
-      // Pastikan nama variabel & properti sesuai dengan renderStockTable() Anda
-      items = data.stok.map(s => ({
-        id: s.id,
-        name: s.nama,
-        nama: s.nama,
-        cost: Number(s.hargaDasar) || 0,
-        price: Number(s.hargaJual) || 0,
-        hargaDasar: Number(s.hargaDasar) || 0,
-        hargaJual: Number(s.hargaJual) || 0,
-        stock: Number(s.stok) || 0,
-        stok: Number(s.stok) || 0
-      }));
-
-      // Simpan ke key localStorage yang SAMA dengan saat pertama kali load
-      localStorage.setItem('luminous_items', JSON.stringify(items));
-
-      if (typeof renderStockTable === 'function') renderStockTable();
-      if (typeof renderRestockOptions === 'function') renderRestockOptions();
-      if (typeof renderMenuButtons === 'function') renderMenuButtons();
-      if (typeof updateStockSummary === 'function') updateStockSummary();
-    }
-  } catch (err) {
-    console.error("Gagal memuat data dari Google Sheets:", err);
-  }
-}
+        
     </script>
 </body>
 </html>
