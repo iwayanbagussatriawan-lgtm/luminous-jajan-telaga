@@ -610,7 +610,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Info Rekening / QRIS (untuk Struk WA)</label>
-                    <textarea id="settingPaymentInfo" rows="2" placeholder="BCA 8610647473 a.n Ni Ketut Dewi Rahayu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
+                    <textarea id="settingPaymentInfo" rows="2" placeholder="8610647473 a.n Ni Ketut Dewi Rahayu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="testSyncStok()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
@@ -635,7 +635,7 @@
         // ---------- DATA & STATE ----------
         // Tempelkan URL Web App Google Apps Script Anda (berakhiran /exec) di bawah ini
         // agar aplikasi langsung terhubung otomatis ke Google Sheets saat dibuka.
-        const DEFAULT_SHEET_URL = '';
+        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyBwqthVZ1GNmYw06U-NDDgRiAk-Zn9aB64QBY7nij9McSPnjpsdPAfPnLpC2HA_qV6yQ/exec';
 
         const DEFAULT_ITEMS = [
             { id: 'pmk-lenjer', name: 'Pempek Lenjer', category: 'Pempek', cost: 2500, price: 4000, stock: 30 },
@@ -658,8 +658,12 @@
         let sales = JSON.parse(localStorage.getItem('ljt_sales')) || [];
         let settings = JSON.parse(localStorage.getItem('ljt_settings')) || {
             sheetUrl: DEFAULT_SHEET_URL,
-            paymentInfo: 'Transfer / QRIS: BCA 8610647473 a.n Ni Ketut Dewi Rahayu'
+            paymentInfo: 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu'
         };
+        // Pastikan nomor rekening lama otomatis terganti ke yang baru jika masih default
+        if (!settings.paymentInfo || settings.paymentInfo.includes('1234567890')) {
+            settings.paymentInfo = 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu';
+        }
         // Jika URL tersimpan kosong tetapi DEFAULT_SHEET_URL sudah diisi, gunakan default
         if (!settings.sheetUrl && DEFAULT_SHEET_URL) {
             settings.sheetUrl = DEFAULT_SHEET_URL;
@@ -975,22 +979,32 @@
         // ---------- TAB 2: PENJUALAN ----------
         function renderMenuButtons() {
             const grid = document.getElementById('menuButtonsGrid');
-            grid.innerHTML = items.map(item => `
-                <button type="button" onclick="quickAddItem('${item.id}')" class="text-left p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-orange-50 hover:border-orange-300 transition cursor-pointer">
+            grid.innerHTML = items.map(item => {
+                const isOutOfStock = item.stock <= 0;
+                return `
+                <button type="button" onclick="quickAddItem('${item.id}')" ${isOutOfStock ? 'disabled' : ''} class="text-left p-3 rounded-xl border transition ${isOutOfStock ? 'border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed' : 'border-slate-200 bg-slate-50/70 hover:bg-orange-50 hover:border-orange-300 cursor-pointer'}">
                     <div class="font-bold text-slate-800 text-xs sm:text-sm truncate">${item.name}</div>
                     <div class="flex items-center justify-between mt-1.5">
-                        <span class="text-xs font-extrabold text-orange-600">${formatRp(item.price)}</span>
-                        <span class="text-[10px] font-semibold text-slate-500">Stok ${item.stock}</span>
+                        <span class="text-xs font-extrabold ${isOutOfStock ? 'text-slate-400' : 'text-orange-600'}">${formatRp(item.price)}</span>
+                        <span class="text-[10px] font-semibold ${isOutOfStock ? 'text-red-500' : 'text-slate-500'}">${isOutOfStock ? 'Habis' : 'Stok ' + item.stock}</span>
                     </div>
                 </button>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function quickAddItem(id) {
             const item = items.find(i => i.id === id);
-            if (!item) return;
+            if (!item || item.stock <= 0) {
+                showToast(`Stok ${item ? item.name : 'barang'} habis!`);
+                return;
+            }
             const existing = cart.find(c => c.refId === id && !c.isPaket);
             if (existing) {
+                if (existing.qty >= item.stock) {
+                    showToast(`Stok ${item.name} hanya tersisa ${item.stock} pcs!`);
+                    return;
+                }
                 existing.qty += 1;
             } else {
                 cart.push({ refId: id, name: item.name, price: item.price, cost: item.cost, qty: 1, isPaket: false });
@@ -1000,8 +1014,16 @@
 
         function addQuickPaket(name, price, refName) {
             const refItem = items.find(i => i.name.toLowerCase().includes(refName.toLowerCase()));
+            if (refItem && refItem.stock <= 0) {
+                showToast(`Stok ${refItem.name} habis!`);
+                return;
+            }
             const existing = cart.find(c => c.name === name);
             if (existing) {
+                if (refItem && existing.qty >= refItem.stock) {
+                    showToast(`Stok ${refItem.name} hanya tersisa ${refItem.stock} pcs!`);
+                    return;
+                }
                 existing.qty += 1;
             } else {
                 cart.push({
@@ -1045,8 +1067,18 @@
             const isA = type === 'lenjer' || type === 'adaan';
             const sumA = paketQty.lenjer + paketQty.adaan;
             const sumB = paketQty.kulit + paketQty.telur;
+            const map = { lenjer: 'pmk-lenjer', adaan: 'pmk-adaan', kulit: 'pmk-kulit', telur: 'pmk-telur' };
+            const item = items.find(i => i.id === map[type]);
 
             if (delta > 0) {
+                if (!item || item.stock <= 0) {
+                    showToast(`Stok Pempek ${type.charAt(0).toUpperCase() + type.slice(1)} habis!`);
+                    return;
+                }
+                if (paketQty[type] >= item.stock) {
+                    showToast(`Stok ${item.name} hanya tersisa ${item.stock} pcs!`);
+                    return;
+                }
                 if (isA && sumA >= cfg.needA) return;
                 if (!isA && sumB >= cfg.needB) return;
             }
