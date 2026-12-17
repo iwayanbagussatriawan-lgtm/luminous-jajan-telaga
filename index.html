@@ -937,7 +937,8 @@
             if (!item) return;
             document.getElementById('editItemId').value = item.id;
             document.getElementById('editName').value = item.name;
-            document.getElementById('editCategory').value = item.category || 'Lainnya';
+            const catEl = document.getElementById('editCategory');
+            if (catEl) catEl.value = item.category || 'Lainnya';
             document.getElementById('editCost').value = item.cost;
             document.getElementById('editPrice').value = item.price;
             document.getElementById('editStock').value = item.stock;
@@ -955,7 +956,8 @@
             const item = items.find(i => i.id === id);
             if (!item) return;
             item.name = document.getElementById('editName').value.trim();
-            item.category = document.getElementById('editCategory').value;
+            const catEl = document.getElementById('editCategory');
+            if (catEl) item.category = catEl.value;
             item.cost = Number(document.getElementById('editCost').value);
             item.price = Number(document.getElementById('editPrice').value);
             item.stock = Number(document.getElementById('editStock').value);
