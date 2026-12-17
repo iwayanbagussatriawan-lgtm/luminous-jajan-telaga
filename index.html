@@ -278,27 +278,27 @@
                             Paket Jajanan
                         </h2>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <button type="button" onclick="addQuickPaket('Roti Goreng (Isi 4)', 15000, 'Roti Goreng')" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
+                            <button type="button" onclick="addQuickPaket('Roti Goreng (Isi 4)', 15000, 'Roti Goreng', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Roti Goreng</div>
                                 <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
                                 <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 15.000</div>
                             </button>
-                            <button type="button" onclick="addQuickPaket('Bakpau Mini (Isi 8)', 12000, 'Bakpau Mini')" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
+                            <button type="button" onclick="addQuickPaket('Bakpau Mini (Isi 8)', 12000, 'Bakpau Mini', 8)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Bakpau Mini</div>
                                 <div class="text-[11px] text-slate-500">Isi 8 pcs</div>
                                 <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 12.000</div>
                             </button>
-                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 4)', 16000, 'Udang Keju')" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
+                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 4)', 16000, 'Udang Keju', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Udang Keju</div>
                                 <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
                                 <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 16.000</div>
                             </button>
-                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 3)', 13500, 'Udang Keju')" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
+                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 3)', 13500, 'Udang Keju', 3)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Udang Keju</div>
                                 <div class="text-[11px] text-slate-500">Isi 3 pcs</div>
                                 <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 13.500</div>
                             </button>
-                            <button type="button" onclick="addQuickPaket('Sosis Solo (Isi 4)', 15000, 'Sosis Solo')" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
+                            <button type="button" onclick="addQuickPaket('Sosis Solo (Isi 4)', 15000, 'Sosis Solo', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Sosis Solo</div>
                                 <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
                                 <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 15.000</div>
@@ -1064,26 +1064,37 @@
             renderCart();
         }
 
-        function addQuickPaket(name, price, refName) {
+        // Fungsi bantu mencari item pempek berdasarkan ID tetap maupun nama barang
+        function findPempekItem(type) {
+            const map = { lenjer: 'pmk-lenjer', adaan: 'pmk-adaan', kulit: 'pmk-kulit', telur: 'pmk-telur' };
+            return items.find(i => i.id === map[type]) ||
+                items.find(i => i.name.toLowerCase().includes(type.toLowerCase()));
+        }
+
+        function addQuickPaket(name, price, refName, packSize = 1) {
             const refItem = items.find(i => i.name.toLowerCase().includes(refName.toLowerCase()));
-            if (refItem && refItem.stock <= 0) {
-                showToast(`Stok ${refItem.name} habis!`);
+            const existing = cart.find(c => c.name === name);
+            const nextQty = existing ? existing.qty + 1 : 1;
+            const totalNeededPcs = nextQty * packSize;
+
+            if (refItem && refItem.stock < packSize) {
+                showToast(`Stok ${refItem.name} tidak cukup (tersisa ${refItem.stock} pcs, butuh ${packSize} pcs)!`);
                 return;
             }
-            const existing = cart.find(c => c.name === name);
+            if (refItem && totalNeededPcs > refItem.stock) {
+                showToast(`Stok ${refItem.name} tidak cukup (tersisa ${refItem.stock} pcs, di keranjang butuh ${totalNeededPcs} pcs)!`);
+                return;
+            }
             if (existing) {
-                if (refItem && existing.qty >= refItem.stock) {
-                    showToast(`Stok ${refItem.name} hanya tersisa ${refItem.stock} pcs!`);
-                    return;
-                }
                 existing.qty += 1;
             } else {
                 cart.push({
                     refId: refItem ? refItem.id : null,
                     name,
                     price,
-                    cost: refItem ? refItem.cost : Math.round(price * 0.65),
+                    cost: refItem ? (refItem.cost * packSize) : Math.round(price * 0.65),
                     qty: 1,
+                    packSize,
                     isPaket: true
                 });
             }
@@ -1118,8 +1129,7 @@
             const isA = type === 'lenjer' || type === 'adaan';
             const sumA = paketQty.lenjer + paketQty.adaan;
             const sumB = paketQty.kulit + paketQty.telur;
-            const map = { lenjer: 'pmk-lenjer', adaan: 'pmk-adaan', kulit: 'pmk-kulit', telur: 'pmk-telur' };
-            const item = items.find(i => i.id === map[type]);
+            const item = findPempekItem(type);
 
             if (delta > 0) {
                 if (!item || item.stock <= 0) {
@@ -1273,14 +1283,14 @@
 
             cart.forEach(c => {
                 if (c.paketQty) {
-                    const map = { lenjer: 'pmk-lenjer', adaan: 'pmk-adaan', kulit: 'pmk-kulit', telur: 'pmk-telur' };
-                    Object.keys(map).forEach(k => {
-                        const itm = items.find(i => i.id === map[k]);
+                    ['lenjer', 'adaan', 'kulit', 'telur'].forEach(k => {
+                        const itm = findPempekItem(k);
                         if (itm && c.paketQty[k]) itm.stock = Math.max(0, itm.stock - (c.paketQty[k] * c.qty));
                     });
                 } else if (c.refId) {
                     const itm = items.find(i => i.id === c.refId);
-                    if (itm) itm.stock = Math.max(0, itm.stock - c.qty);
+                    const deductQty = c.qty * (c.packSize || 1);
+                    if (itm) itm.stock = Math.max(0, itm.stock - deductQty);
                 }
             });
 
