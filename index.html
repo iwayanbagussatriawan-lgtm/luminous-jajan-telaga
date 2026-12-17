@@ -277,42 +277,7 @@
                             <i data-lucide="cookie" class="w-4 h-4 text-amber-600"></i>
                             Paket Jajanan
                         </h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <button type="button" onclick="addQuickPaket('Roti Goreng (Isi 4)', 15000, 'Roti Goreng', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Roti Goreng</div>
-                                <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
-                                <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 15.000</div>
-                            </button>
-                            <button type="button" onclick="addQuickPaket('Bakpau Mini (Isi 8)', 12000, 'Bakpau Mini', 8)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Bakpau Mini</div>
-                                <div class="text-[11px] text-slate-500">Isi 8 pcs</div>
-                                <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 12.000</div>
-                            </button>
-                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 4)', 16000, 'Udang Keju', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Udang Keju</div>
-                                <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
-                                <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 16.000</div>
-                            </button>
-                            <button type="button" onclick="addQuickPaket('Udang Keju (Isi 3)', 13500, 'Udang Keju', 3)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Udang Keju</div>
-                                <div class="text-[11px] text-slate-500">Isi 3 pcs</div>
-                                <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 13.500</div>
-                            </button>
-                            <button type="button" onclick="addQuickPaket('Sosis Solo (Isi 4)', 15000, 'Sosis Solo', 4)" class="text-left p-3 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 transition cursor-pointer">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Sosis Solo</div>
-                                <div class="text-[11px] text-slate-500">Isi 4 pcs</div>
-                                <div class="text-sm font-extrabold text-amber-700 mt-1.5">Rp 15.000</div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Tombol Pilihan Menu Satuan -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                        <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-                            <i data-lucide="utensils" class="w-4 h-4 text-slate-600"></i>
-                            Tambah Menu Satuan
-                        </h2>
-                        <div id="menuButtonsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div id="paketJajananGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <!-- Rendered by JS -->
                         </div>
                     </div>
@@ -514,7 +479,10 @@
                         <span id="groupABadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-200 text-orange-900">0 / 0</span>
                     </div>
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-orange-100">
-                        <span class="text-sm font-medium text-slate-700">Pempek Lenjer</span>
+                        <div>
+                            <span class="text-sm font-medium text-slate-700">Pempek Lenjer</span>
+                            <span id="stock-label-lenjer" class="block text-[10px] font-semibold text-slate-500">Stok: 0</span>
+                        </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="adjustPaketQty('lenjer', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">-</button>
                             <span id="qty-lenjer" class="w-5 text-center font-bold text-sm">0</span>
@@ -522,7 +490,10 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-orange-100">
-                        <span class="text-sm font-medium text-slate-700">Pempek Adaan</span>
+                        <div>
+                            <span class="text-sm font-medium text-slate-700">Pempek Adaan</span>
+                            <span id="stock-label-adaan" class="block text-[10px] font-semibold text-slate-500">Stok: 0</span>
+                        </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="adjustPaketQty('adaan', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">-</button>
                             <span id="qty-adaan" class="w-5 text-center font-bold text-sm">0</span>
@@ -538,7 +509,10 @@
                         <span id="groupBBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 0</span>
                     </div>
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-amber-100">
-                        <span class="text-sm font-medium text-slate-700">Pempek Kulit</span>
+                        <div>
+                            <span class="text-sm font-medium text-slate-700">Pempek Kulit</span>
+                            <span id="stock-label-kulit" class="block text-[10px] font-semibold text-slate-500">Stok: 0</span>
+                        </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="adjustPaketQty('kulit', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">-</button>
                             <span id="qty-kulit" class="w-5 text-center font-bold text-sm">0</span>
@@ -546,7 +520,10 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-amber-100">
-                        <span class="text-sm font-medium text-slate-700">Pempek Telur</span>
+                        <div>
+                            <span class="text-sm font-medium text-slate-700">Pempek Telur</span>
+                            <span id="stock-label-telur" class="block text-[10px] font-semibold text-slate-500">Stok: 0</span>
+                        </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="adjustPaketQty('telur', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">-</button>
                             <span id="qty-telur" class="w-5 text-center font-bold text-sm">0</span>
@@ -980,65 +957,75 @@
             document.getElementById('editItemModal').classList.add('hidden');
         }
 
-        document.getElementById('formEditItem').addEventListener('submit', e => {
-            e.preventDefault();
-            const id = document.getElementById('editItemId').value;
-            const item = items.find(i => i.id === id);
-            if (!item) return;
-            item.name = document.getElementById('editName').value.trim();
-            const catEl = document.getElementById('editCategory');
-            if (catEl) item.category = catEl.value;
-            item.cost = Number(document.getElementById('editCost').value);
-            item.price = Number(document.getElementById('editPrice').value);
-            item.stock = Number(document.getElementById('editStock').value);
-            saveData();
-            syncToSheet({ type: 'sync_stok', items });
-            renderStock();
-            renderMenuButtons();
-            closeEditItemModal();
-            showToast(`Data "${item.name}" diperbarui!`);
-        });
+        const PAKET_JAJANAN = [
+            { name: 'Roti Goreng (Isi 4)', label: 'Roti Goreng', price: 15000, refName: 'Roti Goreng', packSize: 4 },
+            { name: 'Bakpau Mini (Isi 8)', label: 'Bakpau Mini', price: 12000, refName: 'Bakpau Mini', packSize: 8 },
+            { name: 'Udang Keju (Isi 4)', label: 'Udang Keju', price: 16000, refName: 'Udang Keju', packSize: 4 },
+            { name: 'Udang Keju (Isi 3)', label: 'Udang Keju', price: 13500, refName: 'Udang Keju', packSize: 3 },
+            { name: 'Sosis Solo (Isi 4)', label: 'Sosis Solo', price: 15000, refName: 'Sosis Solo', packSize: 4 }
+        ];
 
-        function openDeleteItemModal(id) {
-            const item = items.find(i => i.id === id);
-            if (!item) return;
-            deleteTargetId = id;
-            document.getElementById('deleteItemName').textContent = item.name;
-            document.getElementById('deleteItemModal').classList.remove('hidden');
-            lucide.createIcons();
+        // Menghitung berapa pcs barang tertentu yang sedang berada di dalam keranjang
+        function getReservedQtyInCart(itemId, excludeCartIdx = null) {
+            let reserved = 0;
+            cart.forEach((c, idx) => {
+                if (excludeCartIdx !== null && idx === excludeCartIdx) return;
+                if (c.paketQty) {
+                    ['lenjer', 'adaan', 'kulit', 'telur'].forEach(k => {
+                        const itm = findPempekItem(k);
+                        if (itm && itm.id === itemId && c.paketQty[k]) {
+                            reserved += c.paketQty[k] * c.qty;
+                        }
+                    });
+                } else if (c.refId === itemId) {
+                    reserved += c.qty * (c.packSize || 1);
+                }
+            });
+            return reserved;
         }
 
-        function closeDeleteItemModal() {
-            deleteTargetId = null;
-            document.getElementById('deleteItemModal').classList.add('hidden');
-        }
-
-        function confirmDeleteItem() {
-            if (!deleteTargetId) return;
-            const idx = items.findIndex(i => i.id === deleteTargetId);
-            if (idx > -1) {
-                const name = items[idx].name;
-                items.splice(idx, 1);
-                saveData();
-                syncToSheet({ type: 'sync_stok', items });
-                renderStock();
-                renderMenuButtons();
-                showToast(`Barang "${name}" dihapus`);
-            }
-            closeDeleteItemModal();
+        // Menghitung sisa stok interaktif (stok database - stok di keranjang)
+        function getAvailableStock(itemId, excludeCartIdx = null) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return 0;
+            return Math.max(0, Number(item.stock || 0) - getReservedQtyInCart(itemId, excludeCartIdx));
         }
 
         // ---------- TAB 2: PENJUALAN ----------
+        function renderPaketJajananButtons() {
+            const grid = document.getElementById('paketJajananGrid');
+            if (!grid) return;
+            grid.innerHTML = PAKET_JAJANAN.map(p => {
+                const refItem = items.find(i => i.name.toLowerCase().includes(p.refName.toLowerCase()));
+                const avail = refItem ? getAvailableStock(refItem.id) : 0;
+                const isNotEnough = !refItem || avail < p.packSize;
+                const stockLabel = avail > 0 ? `Stok ${avail}` : 'Habis';
+                return `
+                <button type="button" onclick="addQuickPaket('${p.name}', ${p.price}, '${p.refName}', ${p.packSize})" ${isNotEnough ? 'disabled' : ''} class="text-left p-3 rounded-xl border transition ${isNotEnough ? 'border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed' : 'border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 cursor-pointer'}">
+                    <div class="font-bold text-slate-800 text-xs sm:text-sm">${p.label}</div>
+                    <div class="text-[11px] text-slate-500">Isi ${p.packSize} pcs</div>
+                    <div class="flex items-center justify-between mt-1.5 gap-1">
+                        <span class="text-sm font-extrabold ${isNotEnough ? 'text-slate-400' : 'text-amber-700'}">${formatRp(p.price)}</span>
+                        <span class="text-[10px] font-semibold ${isNotEnough ? 'text-red-500' : 'text-slate-600'}">${stockLabel}</span>
+                    </div>
+                </button>
+                `;
+            }).join('');
+        }
+
         function renderMenuButtons() {
+            renderPaketJajananButtons();
             const grid = document.getElementById('menuButtonsGrid');
+            if (!grid) return;
             grid.innerHTML = items.map(item => {
-                const isOutOfStock = item.stock <= 0;
+                const avail = getAvailableStock(item.id);
+                const isOutOfStock = avail <= 0;
                 return `
                 <button type="button" onclick="quickAddItem('${item.id}')" ${isOutOfStock ? 'disabled' : ''} class="text-left p-3 rounded-xl border transition ${isOutOfStock ? 'border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed' : 'border-slate-200 bg-slate-50/70 hover:bg-orange-50 hover:border-orange-300 cursor-pointer'}">
                     <div class="font-bold text-slate-800 text-xs sm:text-sm truncate">${item.name}</div>
                     <div class="flex items-center justify-between mt-1.5">
                         <span class="text-xs font-extrabold ${isOutOfStock ? 'text-slate-400' : 'text-orange-600'}">${formatRp(item.price)}</span>
-                        <span class="text-[10px] font-semibold ${isOutOfStock ? 'text-red-500' : 'text-slate-500'}">${isOutOfStock ? 'Habis' : 'Stok ' + item.stock}</span>
+                        <span class="text-[10px] font-semibold ${isOutOfStock ? 'text-red-500' : 'text-slate-500'}">${isOutOfStock ? 'Habis' : 'Stok ' + avail}</span>
                     </div>
                 </button>
             `;
@@ -1047,16 +1034,13 @@
 
         function quickAddItem(id) {
             const item = items.find(i => i.id === id);
-            if (!item || item.stock <= 0) {
+            const avail = item ? getAvailableStock(item.id) : 0;
+            if (!item || avail <= 0) {
                 showToast(`Stok ${item ? item.name : 'barang'} habis!`);
                 return;
             }
             const existing = cart.find(c => c.refId === id && !c.isPaket);
             if (existing) {
-                if (existing.qty >= item.stock) {
-                    showToast(`Stok ${item.name} hanya tersisa ${item.stock} pcs!`);
-                    return;
-                }
                 existing.qty += 1;
             } else {
                 cart.push({ refId: id, name: item.name, price: item.price, cost: item.cost, qty: 1, isPaket: false });
@@ -1073,18 +1057,12 @@
 
         function addQuickPaket(name, price, refName, packSize = 1) {
             const refItem = items.find(i => i.name.toLowerCase().includes(refName.toLowerCase()));
+            const avail = refItem ? getAvailableStock(refItem.id) : 0;
+            if (!refItem || avail < packSize) {
+                showToast(`Stok ${refItem ? refItem.name : refName} tidak cukup (tersisa ${avail} pcs, butuh ${packSize} pcs)!`);
+                return;
+            }
             const existing = cart.find(c => c.name === name);
-            const nextQty = existing ? existing.qty + 1 : 1;
-            const totalNeededPcs = nextQty * packSize;
-
-            if (refItem && refItem.stock < packSize) {
-                showToast(`Stok ${refItem.name} tidak cukup (tersisa ${refItem.stock} pcs, butuh ${packSize} pcs)!`);
-                return;
-            }
-            if (refItem && totalNeededPcs > refItem.stock) {
-                showToast(`Stok ${refItem.name} tidak cukup (tersisa ${refItem.stock} pcs, di keranjang butuh ${totalNeededPcs} pcs)!`);
-                return;
-            }
             if (existing) {
                 existing.qty += 1;
             } else {
@@ -1130,14 +1108,15 @@
             const sumA = paketQty.lenjer + paketQty.adaan;
             const sumB = paketQty.kulit + paketQty.telur;
             const item = findPempekItem(type);
+            const avail = item ? getAvailableStock(item.id, editingCartIndex) : 0;
 
             if (delta > 0) {
-                if (!item || item.stock <= 0) {
+                if (!item || avail <= 0) {
                     showToast(`Stok Pempek ${type.charAt(0).toUpperCase() + type.slice(1)} habis!`);
                     return;
                 }
-                if (paketQty[type] >= item.stock) {
-                    showToast(`Stok ${item.name} hanya tersisa ${item.stock} pcs!`);
+                if (paketQty[type] >= avail) {
+                    showToast(`Stok ${item.name} hanya tersisa ${avail} pcs!`);
                     return;
                 }
                 if (isA && sumA >= cfg.needA) return;
@@ -1151,6 +1130,13 @@
             const cfg = PAKET_CONFIG[currentPaketKey];
             ['lenjer', 'adaan', 'kulit', 'telur'].forEach(k => {
                 document.getElementById('qty-' + k).textContent = paketQty[k];
+                const itm = findPempekItem(k);
+                const avail = itm ? Math.max(0, getAvailableStock(itm.id, editingCartIndex) - paketQty[k]) : 0;
+                const labelEl = document.getElementById('stock-label-' + k);
+                if (labelEl) {
+                    labelEl.textContent = avail > 0 ? `Stok: ${avail} pcs` : 'Habis';
+                    labelEl.className = `block text-[10px] font-semibold ${avail > 0 ? 'text-slate-500' : 'text-red-500'}`;
+                }
             });
             const sumA = paketQty.lenjer + paketQty.adaan;
             const sumB = paketQty.kulit + paketQty.telur;
@@ -1191,8 +1177,31 @@
 
         function updateCartQty(idx, delta) {
             if (!cart[idx]) return;
-            cart[idx].qty += delta;
-            if (cart[idx].qty <= 0) {
+            const c = cart[idx];
+            if (delta > 0) {
+                if (c.paketQty) {
+                    for (const k of ['lenjer', 'adaan', 'kulit', 'telur']) {
+                        if (c.paketQty[k]) {
+                            const itm = findPempekItem(k);
+                            const avail = itm ? getAvailableStock(itm.id) : 0;
+                            if (avail < c.paketQty[k]) {
+                                showToast(`Stok ${itm ? itm.name : k} tidak cukup untuk menambah paket!`);
+                                return;
+                            }
+                        }
+                    }
+                } else if (c.refId) {
+                    const avail = getAvailableStock(c.refId);
+                    const need = c.packSize || 1;
+                    if (avail < need) {
+                        const itm = items.find(i => i.id === c.refId);
+                        showToast(`Stok ${itm ? itm.name : 'barang'} tidak cukup!`);
+                        return;
+                    }
+                }
+            }
+            c.qty += delta;
+            if (c.qty <= 0) {
                 cart.splice(idx, 1);
             }
             renderCart();
@@ -1210,6 +1219,7 @@
                 container.innerHTML = '<p class="text-center text-slate-400 text-xs py-8">Belum ada barang dipilih</p>';
                 document.getElementById('cartTotalDisplay').textContent = 'Rp 0';
                 updateMobileCartBar();
+                renderMenuButtons();
                 return;
             }
             let total = 0;
@@ -1237,6 +1247,7 @@
             }).join('');
             document.getElementById('cartTotalDisplay').textContent = formatRp(total);
             updateMobileCartBar();
+            renderMenuButtons();
             lucide.createIcons();
         }
 
