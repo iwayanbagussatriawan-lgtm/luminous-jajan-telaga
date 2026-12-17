@@ -1457,12 +1457,19 @@
       const res = await fetch(`${DEFAULT_SHEET_URL}?t=${Date.now()}`);
       const data = await res.json();
       if (data.status === "ok" && Array.isArray(data.stok)) {
-        items = data.stok; // sesuaikan dengan nama variabel array stok Anda
-        localStorage.setItem('luminous_items', JSON.stringify(items)); // sesuaikan key localStorage
-        if (typeof renderStockTable === 'function') renderStockTable();
-        if (typeof renderRestockOptions === 'function') renderRestockOptions();
-        if (typeof renderMenuButtons === 'function') renderMenuButtons();
-      }
+  items = data.stok.map(s => ({
+    id: s.id,
+    name: s.nama,         // sesuaikan jika di HTML pakai item.name atau item.nama
+    nama: s.nama,
+    cost: s.hargaDasar,   // sesuaikan jika di HTML pakai item.cost / item.hargaDasar
+    price: s.hargaJual,   // sesuaikan jika di HTML pakai item.price / item.hargaJual
+    hargaDasar: s.hargaDasar,
+    hargaJual: s.hargaJual,
+    stock: Number(s.stok) || 0,
+    stok: Number(s.stok) || 0
+  }));
+  localStorage.setItem('luminous_items', JSON.stringify(items));
+}
     } catch (err) {
       console.error("Gagal memuat data dari Google Sheets:", err);
     }
