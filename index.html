@@ -253,21 +253,26 @@
                             <span class="text-[11px] font-semibold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Klik untuk pilih isi</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <button type="button" onclick="openPaketModal('paket1')" class="text-left p-3.5 rounded-xl border-2 border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer group">
-                                <div class="font-bold text-slate-800 text-sm group-hover:text-orange-700">Paket Pempek 1</div>
-                                <div class="text-xs text-slate-600 mt-0.5">4 Lenjer/Adaan + 1 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-2">Rp 20.000</div>
-                            </button>
-                            <button type="button" onclick="openPaketModal('paket2')" class="text-left p-3.5 rounded-xl border-2 border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer group">
-                                <div class="font-bold text-slate-800 text-sm group-hover:text-orange-700">Paket Pempek 2</div>
-                                <div class="text-xs text-slate-600 mt-0.5">3 Lenjer/Adaan + 2 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-2">Rp 20.500</div>
-                            </button>
-                            <button type="button" onclick="openPaketModal('paket3')" class="text-left p-3.5 rounded-xl border-2 border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer group">
-                                <div class="font-bold text-slate-800 text-sm group-hover:text-orange-700">Paket Pempek 3</div>
-                                <div class="text-xs text-slate-600 mt-0.5">2 Lenjer/Adaan + 3 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-2">Rp 21.000</div>
-                            </button>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Dasar</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="adjustPriceInput('newCost', -500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-slate-700 cursor-pointer">-</button>
+                                    <input type="number" id="newCost" min="0" step="any" required placeholder="2500" oninput="updateNewItemProfitPreview()" class="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none text-center">
+                                    <button type="button" onclick="adjustPriceInput('newCost', 500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-orange-100 hover:bg-orange-200 border border-orange-300 font-bold text-orange-700 cursor-pointer">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="adjustPriceInput('newPrice', -500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-slate-700 cursor-pointer">-</button>
+                                    <input type="number" id="newPrice" min="0" step="any" required placeholder="4000" oninput="updateNewItemProfitPreview()" class="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none text-center">
+                                    <button type="button" onclick="adjustPriceInput('newPrice', 500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-orange-100 hover:bg-orange-200 border border-orange-300 font-bold text-orange-700 cursor-pointer">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal</label>
+                                <input type="number" id="newStock" min="0" required placeholder="20" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                            </div>
                         </div>
                     </div>
 
@@ -444,22 +449,22 @@
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Barang</label>
                     <input type="text" id="editName" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
-                    <select id="editCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none bg-white">
-                        <option value="Pempek">Pempek (Satuan/Paket)</option>
-                        <option value="Jajanan">Jajanan</option>
-                        <option value="Lainnya">Lainnya</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Dasar</label>
-                        <input type="number" id="editCost" min="0" step="500" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="adjustPriceInput('editCost', -500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-slate-700 cursor-pointer">-</button>
+                            <input type="number" id="editCost" min="0" step="any" required class="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none text-center">
+                            <button type="button" onclick="adjustPriceInput('editCost', 500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 font-bold text-amber-800 cursor-pointer">+</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual</label>
-                        <input type="number" id="editPrice" min="0" step="500" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="adjustPriceInput('editPrice', -500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-slate-700 cursor-pointer">-</button>
+                            <input type="number" id="editPrice" min="0" step="any" required class="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none text-center">
+                            <button type="button" onclick="adjustPriceInput('editPrice', 500)" class="w-9 h-[42px] shrink-0 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 font-bold text-amber-800 cursor-pointer">+</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Stok</label>
@@ -927,32 +932,13 @@
             }
         }
 
-        function updateRestockProfitPreview() {
-            const id = document.getElementById('restockItemId').value;
-            const qty = Number(document.getElementById('restockQty').value) || 0;
-            const item = items.find(i => i.id === id);
-
-            const box = document.getElementById('restockProfitPreview');
-            const perPcsEl = document.getElementById('restockProfitPerPcs');
-            const totalEl = document.getElementById('restockTotalProfit');
-
-            if (!item) {
-                perPcsEl.textContent = 'Rp 0';
-                totalEl.textContent = 'Rp 0';
-                box.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2';
-                return;
-            }
-
-            const profitPerPcs = item.price - item.cost;
-            const totalProfit = profitPerPcs * qty;
-
-            perPcsEl.textContent = formatRp(profitPerPcs);
-            totalEl.textContent = formatRp(totalProfit);
-
-            if (profitPerPcs < 0) {
-                box.className = 'bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 text-xs text-red-700 flex flex-wrap items-center justify-between gap-2';
-            } else {
-                box.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2';
+        function adjustPriceInput(inputId, delta) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const current = Number(el.value) || 0;
+            el.value = Math.max(0, current + delta);
+            if (inputId === 'newCost' || inputId === 'newPrice') {
+                updateNewItemProfitPreview();
             }
         }
 
@@ -1514,7 +1500,6 @@
             // Otomatis tarik data terbaru dari Google Sheets saat baru dibuka
             loadFromSheet(false);
         };
-        
     </script>
 </body>
 </html>
