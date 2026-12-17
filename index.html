@@ -53,10 +53,16 @@
                 </div>
             </div>
 
-            <button type="button" onclick="openSettingsModal()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
-                <i data-lucide="settings" class="w-4 h-4"></i>
-                <span>Setup Sheet & Rekening</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="loadFromSheet(true)" id="btnSyncNow" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition cursor-pointer" title="Tarik data terbaru dari Google Sheets">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Sinkronkan</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Setup Sheet & Rekening</span>
+                </button>
+            </div>
         </div>
 
         <!-- Navigation Tabs -->
@@ -699,6 +705,36 @@
             localStorage.setItem('ljt_items', JSON.stringify(items));
             localStorage.setItem('ljt_sales', JSON.stringify(sales));
             localStorage.setItem('ljt_settings', JSON.stringify(settings));
+        }
+
+        // Tarik data terbaru dari Google Sheets (otomatis saat halaman dibuka & lewat tombol Sinkronkan)
+        async function loadFromSheet(showFeedback = false) {
+            const url = settings.sheetUrl || DEFAULT_SHEET_URL;
+            if (!url) {
+                if (showFeedback) showToast('URL Google Sheets belum diisi di Setup!');
+                return;
+            }
+            try {
+                const res = await fetch(`${url}?t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.status === 'ok' && Array.isArray(data.stok)) {
+                    items = data.stok.map(s => ({
+                        id: s.id,
+                        name: s.name || s.nama || '',
+                        category: s.category || s.kategori || 'Lainnya',
+                        cost: Number(s.cost ?? s.hargaDasar) || 0,
+                        price: Number(s.price ?? s.hargaJual) || 0,
+                        stock: Number(s.stock ?? s.stok) || 0
+                    }));
+                    saveData();
+                    renderStock();
+                    renderMenuButtons();
+                    if (showFeedback) showToast('Data berhasil disinkronkan dari Google Sheets!');
+                }
+            } catch (err) {
+                console.error('Gagal memuat data dari Google Sheets:', err);
+                if (showFeedback) showToast('Gagal menarik data dari Google Sheets!');
+            }
         }
 
         // Kirim data otomatis ke Google Sheets (Apps Script Web App)
@@ -1450,34 +1486,45 @@
             renderMenuButtons();
             renderCart();
             lucide.createIcons();
+            // Otomatis tarik data terbaru dari Google Sheets saat baru dibuka
+            loadFromSheet(false);
         };
         async function loadFromSheet() {
-    if (!DEFAULT_SHEET_URL) return;
-    try {
-      const res = await fetch(`${DEFAULT_SHEET_URL}?t=${Date.now()}`);
-      const data = await res.json();
-      if (data.status === "ok" && Array.isArray(data.stok)) {
-  items = data.stok.map(s => ({
-    id: s.id,
-    name: s.nama,         // sesuaikan jika di HTML pakai item.name atau item.nama
-    nama: s.nama,
-    cost: s.hargaDasar,   // sesuaikan jika di HTML pakai item.cost / item.hargaDasar
-    price: s.hargaJual,   // sesuaikan jika di HTML pakai item.price / item.hargaJual
-    hargaDasar: s.hargaDasar,
-    hargaJual: s.hargaJual,
-    stock: Number(s.stok) || 0,
-    stok: Number(s.stok) || 0
-  }));
-  localStorage.setItem('luminous_items', JSON.stringify(items));
-}
-    } catch (err) {
-      console.error("Gagal memuat data dari Google Sheets:", err);
-    }
+  if (!DEFAULT_SHEET_URL) {
+    console.warn("DEFAULT_SHEET_URL masih kosong!");
+    return;
   }
+  try {
+    const res = await fetch(`${DEFAULT_SHEET_URL}?t=${Date.now()}`);
+    const data = await res.json();
+    console.log("Data dari Sheet:", data); // cek di Console
 
-  document.addEventListener("DOMContentLoaded", () => {
-    loadFromSheet();
-  });
+    if (data.status === "ok" && Array.isArray(data.stok)) {
+      // Pastikan nama variabel & properti sesuai dengan renderStockTable() Anda
+      items = data.stok.map(s => ({
+        id: s.id,
+        name: s.nama,
+        nama: s.nama,
+        cost: Number(s.hargaDasar) || 0,
+        price: Number(s.hargaJual) || 0,
+        hargaDasar: Number(s.hargaDasar) || 0,
+        hargaJual: Number(s.hargaJual) || 0,
+        stock: Number(s.stok) || 0,
+        stok: Number(s.stok) || 0
+      }));
+
+      // Simpan ke key localStorage yang SAMA dengan saat pertama kali load
+      localStorage.setItem('luminous_items', JSON.stringify(items));
+
+      if (typeof renderStockTable === 'function') renderStockTable();
+      if (typeof renderRestockOptions === 'function') renderRestockOptions();
+      if (typeof renderMenuButtons === 'function') renderMenuButtons();
+      if (typeof updateStockSummary === 'function') updateStockSummary();
+    }
+  } catch (err) {
+    console.error("Gagal memuat data dari Google Sheets:", err);
+  }
+}
     </script>
 </body>
 </html>
