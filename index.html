@@ -253,18 +253,21 @@
                             <span class="text-[11px] font-semibold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Klik untuk pilih isi</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Dasar</label>
-                                <input type="number" id="newCost" min="0" step="any" required placeholder="2500" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual</label>
-                                <input type="number" id="newPrice" min="0" step="any" required placeholder="4000" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal</label>
-                                <input type="number" id="newStock" min="0" required placeholder="20" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
-                            </div>
+                            <button type="button" onclick="openPaketModal('paket1')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
+                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 1</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">4 Lenjer/Adaan + 1 Kulit/Telur</div>
+                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.000</div>
+                            </button>
+                            <button type="button" onclick="openPaketModal('paket2')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
+                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 2</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">3 Lenjer/Adaan + 2 Kulit/Telur</div>
+                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.500</div>
+                            </button>
+                            <button type="button" onclick="openPaketModal('paket3')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
+                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 3</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">2 Lenjer/Adaan + 3 Kulit/Telur</div>
+                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 21.000</div>
+                            </button>
                         </div>
                     </div>
 
@@ -628,8 +631,6 @@
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
         // ---------- DATA & STATE ----------
-        // Tempelkan URL Web App Google Apps Script Anda (berakhiran /exec) di bawah ini
-        // agar aplikasi langsung terhubung otomatis ke Google Sheets saat dibuka.
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyBwqthVZ1GNmYw06U-NDDgRiAk-Zn9aB64QBY7nij9McSPnjpsdPAfPnLpC2HA_qV6yQ/exec';
 
         const DEFAULT_ITEMS = [
@@ -655,16 +656,13 @@
             sheetUrl: DEFAULT_SHEET_URL,
             paymentInfo: 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu'
         };
-        // Pastikan nomor rekening lama otomatis terganti ke yang baru jika masih default
         if (!settings.paymentInfo || settings.paymentInfo.includes('1234567890')) {
             settings.paymentInfo = 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu';
         }
-        // Jika URL tersimpan kosong tetapi DEFAULT_SHEET_URL sudah diisi, gunakan default
         if (!settings.sheetUrl && DEFAULT_SHEET_URL) {
             settings.sheetUrl = DEFAULT_SHEET_URL;
         }
 
-        // State tambahan aplikasi
         let cart = [];
         let deleteTargetId = null;
         let currentPaketKey = null;
@@ -696,7 +694,7 @@
             localStorage.setItem('ljt_settings', JSON.stringify(settings));
         }
 
-        // Tarik data terbaru dari Google Sheets (otomatis saat halaman dibuka & lewat tombol Sinkronkan)
+        // Tarik data Stok & Penjualan terbaru dari Google Sheets
         async function loadFromSheet(showFeedback = false) {
             const url = settings.sheetUrl || DEFAULT_SHEET_URL;
             if (!url) {
@@ -722,6 +720,8 @@
                     ? data
                     : (Array.isArray(data.stok) ? data.stok : (Array.isArray(data.items) ? data.items : null));
 
+                let updatedCount = 0;
+
                 if (rawList) {
                     items = rawList.map(s => ({
                         id: s.id || ('itm-' + Math.random().toString(36).slice(2, 8)),
@@ -731,10 +731,35 @@
                         price: Number(s.price ?? s.hargaJual) || 0,
                         stock: Number(s.stock ?? s.stok) || 0
                     })).filter(i => i.name);
+                    updatedCount = items.length;
+                }
+
+                // Sinkronkan data Penjualan untuk tab Dashboard
+                if (data && Array.isArray(data.penjualan)) {
+                    sales = data.penjualan.map(s => ({
+                        id: s.id,
+                        date: s.date,
+                        house: s.house || '',
+                        phone: s.phone || '',
+                        detail: s.detail || '',
+                        items: Array.isArray(s.items) ? s.items : [],
+                        total: Number(s.total) || 0,
+                        cost: Number(s.cost) || 0,
+                        profit: Number(s.profit) || 0
+                    })).sort((a, b) => new Date(b.date) - new Date(a.date));
+                }
+
+                if (rawList || (data && Array.isArray(data.penjualan))) {
                     saveData();
                     renderStock();
                     renderMenuButtons();
-                    if (showFeedback) showToast(`Berhasil sinkronkan ${items.length} barang!`);
+                    if (!document.getElementById('tab-dashboard').classList.contains('hidden')) {
+                        renderDashboard();
+                    }
+                    if (showFeedback) {
+                        const saleInfo = (data && Array.isArray(data.penjualan)) ? ` & ${sales.length} transaksi` : '';
+                        showToast(`Berhasil sinkronkan ${updatedCount} barang${saleInfo}!`);
+                    }
                 } else if (showFeedback) {
                     showToast('Format data dari Google Sheets tidak dikenali!');
                 }
@@ -751,7 +776,6 @@
             }
         }
 
-        // Kirim data otomatis ke Google Sheets (Apps Script Web App)
         async function syncToSheet(payload, showFeedback = false) {
             if (!settings.sheetUrl) {
                 if (showFeedback) showToast('URL Google Sheets belum diisi di Setup!');
@@ -802,7 +826,6 @@
             updateMobileCartBar();
         }
 
-        // Sub-tab di dalam Tab Stok
         function switchStokSubTab(sub) {
             const isNew = sub === 'new';
             document.getElementById('subtab-new').classList.toggle('hidden', !isNew);
@@ -826,7 +849,6 @@
             const select = document.getElementById('restockItemId');
             const searchQuery = (document.getElementById('searchStockInput')?.value || '').trim().toLowerCase();
 
-            // Hitung 3 kartu ringkasan stok (dari seluruh data barang)
             const totalProducts = items.length;
             const totalPcs = items.reduce((sum, i) => sum + Number(i.stock || 0), 0);
             const totalAsset = items.reduce((sum, i) => sum + (Number(i.cost || 0) * Number(i.stock || 0)), 0);
@@ -838,7 +860,6 @@
             if (elPcs) elPcs.textContent = totalPcs.toLocaleString('id-ID');
             if (elAsset) elAsset.textContent = formatRp(totalAsset);
 
-            // Filter tabel berdasarkan pencarian
             const filteredItems = searchQuery
                 ? items.filter(item => item.name.toLowerCase().includes(searchQuery))
                 : items;
@@ -916,6 +937,16 @@
             }
         }
 
+        function updateRestockProfitPreview() {
+            const id = document.getElementById('restockItemId').value;
+            const qty = Number(document.getElementById('restockQty').value) || 0;
+            const item = items.find(i => i.id === id);
+            const profitPerPcs = item ? (item.price - item.cost) : 0;
+            const totalProfit = profitPerPcs * qty;
+            document.getElementById('restockProfitPerPcs').textContent = formatRp(profitPerPcs);
+            document.getElementById('restockTotalProfit').textContent = formatRp(totalProfit);
+        }
+
         document.getElementById('formRestock').addEventListener('submit', e => {
             e.preventDefault();
             const id = document.getElementById('restockItemId').value;
@@ -931,7 +962,6 @@
             showToast(`Stok ${item.name} ditambah +${qty} pcs`);
         });
 
-        // Edit Modal
         function openEditItemModal(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
@@ -969,7 +999,6 @@
             showToast(`Data "${item.name}" diperbarui!`);
         });
 
-        // Delete Modal
         function openDeleteItemModal(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
@@ -1062,7 +1091,6 @@
             showToast(`${name} ditambahkan`);
         }
 
-        // Paket Pempek Modal
         function openPaketModal(key, cartIdx = null) {
             currentPaketKey = key;
             editingCartIndex = cartIdx;
@@ -1233,7 +1261,6 @@
                 return;
             }
 
-            // Gabungkan tanggal pilihan dengan waktu saat ini
             let saleDate = new Date();
             if (dateInput) {
                 const [y, m, d] = dateInput.split('-').map(Number);
@@ -1244,7 +1271,6 @@
             const cost = cart.reduce((sum, c) => sum + (c.cost || 0) * c.qty, 0);
             const profit = total - cost;
 
-            // Kurangi stok barang sesuai item di keranjang
             cart.forEach(c => {
                 if (c.paketQty) {
                     const map = { lenjer: 'pmk-lenjer', adaan: 'pmk-adaan', kulit: 'pmk-kulit', telur: 'pmk-telur' };
@@ -1263,6 +1289,7 @@
                 date: saleDate.toISOString(),
                 house,
                 phone,
+                detail: cart.map(c => `${c.name} (${c.qty}x)`).join(', '),
                 items: cart.map(c => ({ ...c })),
                 total,
                 cost,
@@ -1386,20 +1413,24 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">Belum ada transaksi pada periode ini</td></tr>';
             } else {
-                tbody.innerHTML = filtered.map(s => `
+                tbody.innerHTML = filtered.map(s => {
+                    const pesananText = (s.items && s.items.length > 0)
+                        ? s.items.map(i => `${i.name} (${i.qty}x)`).join(', ')
+                        : (s.detail || '-');
+                    return `
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 text-xs text-slate-500">${new Date(s.date).toLocaleString('id-ID')}</td>
                         <td class="px-4 py-3 font-semibold text-slate-800">${s.house}</td>
-                        <td class="px-4 py-3 text-xs text-slate-600">${s.items.map(i => `${i.name} (${i.qty}x)`).join(', ')}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600">${pesananText}</td>
                         <td class="px-4 py-3 text-right font-bold text-orange-600">${formatRp(s.total)}</td>
                         <td class="px-4 py-3 text-center">
                             <button type="button" onclick="reopenReceipt('${s.id}')" class="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">Lihat WA</button>
                         </td>
                     </tr>
-                `).join('');
+                `;
+                }).join('');
             }
 
-            // Chart
             const ctx = document.getElementById('salesChart').getContext('2d');
             if (salesChartInstance) salesChartInstance.destroy();
             salesChartInstance = new Chart(ctx, {
@@ -1424,6 +1455,9 @@
         function reopenReceipt(id) {
             const s = sales.find(x => x.id === id);
             if (!s) return;
+            const itemLines = (s.items && s.items.length > 0)
+                ? s.items.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`)
+                : [`- ${s.detail || 'Pesanan'}`];
             lastReceiptText = [
                 '*STRUK PEMESANAN*',
                 '*Luminous Jajan Telaga*',
@@ -1431,7 +1465,7 @@
                 `No. Rumah : ${s.house}`,
                 `Tanggal   : ${new Date(s.date).toLocaleString('id-ID')}`,
                 '------------------------',
-                ...s.items.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`),
+                ...itemLines,
                 '------------------------',
                 `*TOTAL : ${formatRp(s.total)}*`,
                 '',
@@ -1473,7 +1507,6 @@
             renderMenuButtons();
             renderCart();
             lucide.createIcons();
-            // Otomatis tarik data terbaru dari Google Sheets saat baru dibuka
             loadFromSheet(false);
         };
     </script>
