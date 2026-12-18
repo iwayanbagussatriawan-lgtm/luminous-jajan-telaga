@@ -1709,13 +1709,14 @@
             showToast(`Pesanan ${s.house} ditandai Lunas!`);
         }
 
-        function openDeleteSaleModal(id) {
+        function markSaleUnpaid(id) {
             const s = sales.find(x => x.id === id);
             if (!s) return;
-            deleteSaleTargetId = id;
-            document.getElementById('deleteSaleInfo').textContent = `${s.house} (${formatRp(s.total)})`;
-            document.getElementById('deleteSaleModal').classList.remove('hidden');
-            lucide.createIcons();
+            s.paymentStatus = 'Belum Bayar';
+            saveData();
+            syncToSheet({ type: 'update_payment_status', id: s.id, paymentStatus: 'Belum Bayar' });
+            renderDashboard();
+            showToast(`Status pesanan ${s.house} dikembalikan ke Belum Bayar!`);
         }
 
         function closeDeleteSaleModal() {
@@ -1825,7 +1826,9 @@
                         </td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-2">
-                                ${isUnpaid ? `<button type="button" onclick="markSalePaid('${s.id}')" class="text-xs font-bold text-orange-600 hover:underline cursor-pointer">Tandai Lunas</button>` : ''}
+                                ${isUnpaid
+                                    ? `<button type="button" onclick="markSalePaid('${s.id}')" class="text-xs font-bold text-orange-600 hover:underline cursor-pointer">Tandai Lunas</button>`
+                                    : `<button type="button" onclick="markSaleUnpaid('${s.id}')" class="text-xs font-bold text-slate-500 hover:text-red-600 hover:underline cursor-pointer" title="Kembalikan ke Belum Bayar">Ubah ke Belum Bayar</button>`}
                                 <button type="button" onclick="reopenReceipt('${s.id}')" class="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">Lihat WA</button>
                                 <button type="button" onclick="openDeleteSaleModal('${s.id}')" title="Batalkan & Hapus Pesanan" class="text-slate-400 hover:text-red-600 transition cursor-pointer">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
