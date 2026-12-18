@@ -23,11 +23,13 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
         .tab-active {
             background-color: #ea580c;
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+            box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
         }
         .tab-inactive {
             background-color: #ffffff;
@@ -712,10 +714,12 @@
         let searchDebounceTimer = null;
         let historyDebounceTimer = null;
 
-        function normalizeStatus(status) {
+        function normalizeStatus(status, fallback = 'Belum Bayar') {
             const s = String(status || '').trim().toLowerCase();
-            if (s === 'belum bayar') return 'Belum Bayar';
-            return 'Lunas';
+            if (!s) return fallback;
+            if (s.includes('belum')) return 'Belum Bayar';
+            if (s.includes('lunas')) return 'Lunas';
+            return fallback;
         }
 
         function debouncedRenderStock() {
@@ -913,18 +917,27 @@
                 }
 
                 if (data && Array.isArray(data.penjualan)) {
-                    sales = data.penjualan.map(s => ({
-                        id: s.id,
-                        date: s.date,
-                        house: s.house || '',
-                        phone: s.phone || '',
-                        detail: s.detail || '',
-                        items: Array.isArray(s.items) ? s.items : [],
-                        total: Number(s.total) || 0,
-                        cost: Number(s.cost) || 0,
-                        profit: Number(s.profit) || 0,
-                        paymentStatus: normalizeStatus(s.paymentStatus)
-                    })).sort((a, b) => new Date(b.date) - new Date(a.date));
+                    const localStatusMap = new Map(sales.map(x => [String(x.id).trim(), x.paymentStatus]));
+                    sales = data.penjualan.map(s => {
+                        const sid = String(s.id || '').trim();
+                        const localStatus = localStatusMap.get(sid);
+                        const sheetStatus = s.paymentStatus ?? s.statusPembayaran ?? s.status ?? '';
+                        const finalStatus = String(sheetStatus).trim()
+                            ? normalizeStatus(sheetStatus, localStatus || 'Belum Bayar')
+                            : normalizeStatus(localStatus, 'Belum Bayar');
+                        return {
+                            id: s.id,
+                            date: s.date,
+                            house: s.house || '',
+                            phone: s.phone || '',
+                            detail: s.detail || '',
+                            items: Array.isArray(s.items) ? s.items : [],
+                            total: Number(s.total) || 0,
+                            cost: Number(s.cost) || 0,
+                            profit: Number(s.profit) || 0,
+                            paymentStatus: finalStatus
+                        };
+                    }).sort((a, b) => new Date(b.date) - new Date(a.date));
                     syncCustomersFromSales();
                     renderCustomerSuggestions();
                 }
@@ -1583,6 +1596,24 @@
             syncToSheet({ type: 'sync_stok', items });
 
             // Struk WhatsApp TANPA status Lunas / Belum Bayar
+            const receiptItemLines = [];
+            let paketDiscountTotal = 0;
+            sale.items.forEach(c => {
+                receiptItemLines.push(`- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`);
+                if (c.paketKey || /paket\s+pempek/i.test(String(c.name || ''))) {
+                    const pDisc = 500 * Number(c.qty || 1);
+                    paketDiscountTotal += pDisc;
+                    receiptItemLines.push(`  _(Sudah termasuk diskon paket Rp ${pDisc.toLocaleString('id-ID')})_`);
+                }
+            });
+            const discountLines = [];
+            if (discount.amount > 0) {
+                discountLines.push(`Diskon Pempek (${discount.bundles * 5} pcs) : -${formatRp(discount.amount)}`);
+            }
+            if (paketDiscountTotal > 0) {
+                discountLines.push(`Diskon Paket Pempek : -${formatRp(paketDiscountTotal)} (termasuk di harga)`);
+            }
+
             lastReceiptText = [
                 '*STRUK PEMESANAN*',
                 '*Luminous Jajan Telaga*',
@@ -1590,8 +1621,9 @@
                 `No. Rumah : ${sale.house}`,
                 `Tanggal   : ${new Date(sale.date).toLocaleDateString('id-ID')}`,
                 '------------------------',
-                ...sale.items.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`),
+                ...receiptItemLines,
                 '------------------------',
+                ...discountLines,
                 `*TOTAL : ${formatRp(sale.total)}*`,
                 '',
                 settings.paymentInfo || '',
@@ -1907,9 +1939,41 @@
         function reopenReceipt(id) {
             const s = sales.find(x => x.id === id);
             if (!s) return;
-            const itemLines = (s.items && s.items.length > 0)
-                ? s.items.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`)
-                : [`- ${s.detail || 'Pesanan'}`];
+            const itemLines = [];
+            let paketDiscountTotal = 0;
+            let subtotalSatuan = 0;
+
+            if (s.items && s.items.length > 0) {
+                s.items.forEach(c => {
+                    const lineTotal = Number(c.price || 0) * Number(c.qty || 1);
+                    subtotalSatuan += lineTotal;
+                    itemLines.push(`- ${c.name} (${c.qty}x) = ${formatRp(lineTotal)}`);
+                    if (c.paketKey || /paket\s+pempek/i.test(String(c.name || ''))) {
+                        const pDisc = 500 * Number(c.qty || 1);
+                        paketDiscountTotal += pDisc;
+                        itemLines.push(`  _(Sudah termasuk diskon paket Rp ${pDisc.toLocaleString('id-ID')})_`);
+                    }
+                });
+            } else {
+                itemLines.push(`- ${s.detail || 'Pesanan'}`);
+                const matchPaket = String(s.detail || '').match(/paket\s+pempek[^,]*\((\d+)x\)/gi);
+                if (matchPaket) {
+                    matchPaket.forEach(m => {
+                        const qm = m.match(/(\d+)x\)/i);
+                        paketDiscountTotal += 500 * (qm ? Number(qm[1]) : 1);
+                    });
+                }
+            }
+
+            const discountLines = [];
+            const satuanDiscount = (s.items && s.items.length > 0) ? Math.max(0, subtotalSatuan - Number(s.total || 0)) : 0;
+            if (satuanDiscount > 0) {
+                discountLines.push(`Diskon Pempek Satuan : -${formatRp(satuanDiscount)}`);
+            }
+            if (paketDiscountTotal > 0) {
+                discountLines.push(`Diskon Paket Pempek : -${formatRp(paketDiscountTotal)} (termasuk di harga)`);
+            }
+
             lastReceiptText = [
                 '*STRUK PEMESANAN*',
                 '*Luminous Jajan Telaga*',
@@ -1919,6 +1983,7 @@
                 '------------------------',
                 ...itemLines,
                 '------------------------',
+                ...discountLines,
                 `*TOTAL : ${formatRp(s.total)}*`,
                 '',
                 settings.paymentInfo || '',
