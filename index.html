@@ -649,7 +649,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Info Rekening / QRIS (untuk Struk WA)</label>
-                    <textarea id="settingPaymentInfo" rows="2" placeholder="8610647473 a.n Ni Ketut Dewi Rahayu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
+                    <textarea id="settingPaymentInfo" rows="2" placeholder="BCA - 8610647473 a.n Ni Ketut Dewi Rahayu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="testSyncStok()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Test Kirim Stok</button>
@@ -691,10 +691,10 @@
         let customers = JSON.parse(localStorage.getItem('ljt_customers')) || {};
         let settings = JSON.parse(localStorage.getItem('ljt_settings')) || {
             sheetUrl: DEFAULT_SHEET_URL,
-            paymentInfo: 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu'
+            paymentInfo: 'Transfer / QRIS: BCA - 8610647473 a.n Ni Ketut Dewi Rahayu'
         };
         if (!settings.paymentInfo || settings.paymentInfo.includes('1234567890')) {
-            settings.paymentInfo = 'Transfer / QRIS: 8610647473 a.n Ni Ketut Dewi Rahayu';
+            settings.paymentInfo = 'Transfer / QRIS: BCA - 8610647473 a.n Ni Ketut Dewi Rahayu';
         }
         if (!settings.sheetUrl || settings.sheetUrl.endsWith('/execf')) {
             settings.sheetUrl = DEFAULT_SHEET_URL;
