@@ -1008,7 +1008,7 @@
                             id: s.id,
                             date: s.date,
                             house: s.house || '',
-                            phone: s.phone || '',
+                            phone: String(s.phone || '').replace(/^'+/, '').replace(/#ERROR!/gi, '').trim(),
                             detail: s.detail || '',
                             items: Array.isArray(s.items) ? s.items : [],
                             total: Number(s.total) || 0,
@@ -1914,6 +1914,16 @@
         function closeDeleteSaleModal() {
             deleteSaleTargetId = null;
             document.getElementById('deleteSaleModal').classList.add('hidden');
+        }
+
+        function openDeleteSaleModal(id) {
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
+            if (!s) return;
+            deleteSaleTargetId = s.id;
+            const infoEl = document.getElementById('deleteSaleInfo');
+            if (infoEl) infoEl.textContent = `${s.house || 'Pesanan'} (${formatRp(s.total)})`;
+            document.getElementById('deleteSaleModal').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         async function confirmDeleteSale() {
