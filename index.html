@@ -227,6 +227,18 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Kolom Kiri: Pilihan Paket & Menu -->
                 <div class="lg:col-span-2 space-y-5">
+                    <!-- Toggle Mode Penjualan: Biasa vs Bazzar -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 flex gap-1.5">
+                        <button type="button" id="btn-mode-biasa" onclick="setSaleMode('biasa')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-orange-600 text-white shadow-sm transition cursor-pointer">
+                            <i data-lucide="store" class="w-4 h-4"></i>
+                            <span>Jualan Biasa (Ada Diskon)</span>
+                        </button>
+                        <button type="button" id="btn-mode-bazzar" onclick="setSaleMode('bazzar')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                            <i data-lucide="tent" class="w-4 h-4"></i>
+                            <span>Mode Bazzar (Harga Asli)</span>
+                        </button>
+                    </div>
+
                     <!-- Info Pelanggan (Sticky saat di-scroll) -->
                     <div class="bg-white/95 backdrop-blur rounded-2xl shadow-md border border-orange-200 p-4 sm:p-5 sticky top-[128px] sm:top-[132px] z-20 transition">
                         <h2 class="font-bold text-slate-800 text-sm mb-2.5 flex items-center gap-2">
@@ -256,7 +268,7 @@
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                                 <i data-lucide="gift" class="w-4 h-4 text-orange-600"></i>
-                                Paket Pempek (Diskon Rp 500)
+                                <span id="paketPempekHeading">Paket Pempek (Diskon Rp 500)</span>
                             </h2>
                             <span class="text-[11px] font-semibold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Klik untuk pilih isi</span>
                         </div>
@@ -264,17 +276,17 @@
                             <button type="button" onclick="openPaketModal('paket1')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 1</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">4 Lenjer/Adaan + 1 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.000</div>
+                                <div id="paket1PriceLabel" class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.000</div>
                             </button>
                             <button type="button" onclick="openPaketModal('paket2')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 2</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">3 Lenjer/Adaan + 2 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.500</div>
+                                <div id="paket2PriceLabel" class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 20.500</div>
                             </button>
                             <button type="button" onclick="openPaketModal('paket3')" class="text-left p-3.5 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 hover:border-orange-400 transition cursor-pointer">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Paket Pempek 3</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">2 Lenjer/Adaan + 3 Kulit/Telur</div>
-                                <div class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 21.000</div>
+                                <div id="paket3PriceLabel" class="text-sm font-extrabold text-orange-600 mt-1.5">Rp 21.000</div>
                             </button>
                         </div>
                     </div>
@@ -365,7 +377,7 @@
             </div>
 
             <!-- KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500">Total Pemasukan</p>
                     <p id="kpiRevenue" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp 0</p>
@@ -373,6 +385,10 @@
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500">Total Modal</p>
                     <p id="kpiCost" class="text-lg sm:text-xl font-extrabold text-slate-700 mt-1">Rp 0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-rose-200 bg-rose-50/40 shadow-sm">
+                    <p class="text-xs font-semibold text-rose-700">Pengeluaran</p>
+                    <p id="kpiExpense" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp 0</p>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 shadow-sm">
                     <p class="text-xs font-semibold text-emerald-700">Laba Bersih</p>
@@ -382,7 +398,7 @@
                     <p class="text-xs font-semibold text-orange-700">Jumlah Transaksi</p>
                     <p id="kpiOrders" class="text-lg sm:text-xl font-extrabold text-orange-600 mt-1">0</p>
                 </div>
-                <div onclick="setHistoryStatusFilter('Belum Bayar')" class="bg-white rounded-2xl p-4 border border-red-200 bg-red-50/40 shadow-sm col-span-2 lg:col-span-1 cursor-pointer hover:border-red-400 transition" title="Klik untuk menampilkan semua transaksi Belum Bayar">
+                <div onclick="setHistoryStatusFilter('Belum Bayar')" class="bg-white rounded-2xl p-4 border border-red-200 bg-red-50/40 shadow-sm cursor-pointer hover:border-red-400 transition" title="Klik untuk menampilkan semua transaksi Belum Bayar">
                     <p class="text-xs font-semibold text-red-700">Piutang (Belum Bayar)</p>
                     <p id="kpiPiutang" class="text-lg sm:text-xl font-extrabold text-red-600 mt-1">Rp 0</p>
                 </div>
@@ -439,6 +455,66 @@
                         </thead>
                         <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Pengeluaran Operasional -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200 bg-rose-50/60 flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-4 h-4 text-rose-600"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">Catat Pengeluaran</h3>
+                    </div>
+                    <form id="formExpense" class="p-5 space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+                            <input type="date" id="expenseDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Pengeluaran *</label>
+                            <input type="text" id="expenseTitle" required placeholder="Contoh: Gas LPG, Minyak, Plastik" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                                <select id="expenseCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+                                    <option value="Bahan Baku">Bahan Baku</option>
+                                    <option value="Kemasan">Kemasan</option>
+                                    <option value="Operasional">Operasional</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp) *</label>
+                                <input type="number" id="expenseAmount" min="1" required placeholder="25000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm text-sm cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Simpan Pengeluaran
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-800 text-sm">Daftar Pengeluaran (Periode Aktif)</h3>
+                        <span id="expenseTotalBadge" class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">Rp 0</span>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Tanggal</th>
+                                    <th class="px-4 py-3">Keterangan</th>
+                                    <th class="px-4 py-3">Kategori</th>
+                                    <th class="px-4 py-3 text-right">Nominal</th>
+                                    <th class="px-4 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
@@ -681,13 +757,14 @@
         ];
 
         const PAKET_CONFIG = {
-            paket1: { name: 'Paket Pempek 1', price: 20000, needA: 4, needB: 1, subtitle: 'Pilih 4 Lenjer/Adaan & 1 Kulit/Telur (Diskon Rp 500)' },
-            paket2: { name: 'Paket Pempek 2', price: 20500, needA: 3, needB: 2, subtitle: 'Pilih 3 Lenjer/Adaan & 2 Kulit/Telur (Diskon Rp 500)' },
-            paket3: { name: 'Paket Pempek 3', price: 21000, needA: 2, needB: 3, subtitle: 'Pilih 2 Lenjer/Adaan & 3 Kulit/Telur (Diskon Rp 500)' }
+            paket1: { name: 'Paket Pempek 1', price: 20000, normalPrice: 20500, needA: 4, needB: 1, subtitle: 'Pilih 4 Lenjer/Adaan & 1 Kulit/Telur' },
+            paket2: { name: 'Paket Pempek 2', price: 20500, normalPrice: 21000, needA: 3, needB: 2, subtitle: 'Pilih 3 Lenjer/Adaan & 2 Kulit/Telur' },
+            paket3: { name: 'Paket Pempek 3', price: 21000, normalPrice: 21500, needA: 2, needB: 3, subtitle: 'Pilih 2 Lenjer/Adaan & 3 Kulit/Telur' }
         };
 
         let items = JSON.parse(localStorage.getItem('ljt_items')) || DEFAULT_ITEMS;
         let sales = JSON.parse(localStorage.getItem('ljt_sales')) || [];
+        let expenses = JSON.parse(localStorage.getItem('ljt_expenses')) || [];
         let customers = JSON.parse(localStorage.getItem('ljt_customers')) || {};
         let settings = JSON.parse(localStorage.getItem('ljt_settings')) || {
             sheetUrl: DEFAULT_SHEET_URL,
@@ -701,6 +778,7 @@
         }
 
         let cart = [];
+        let saleMode = 'biasa'; // 'biasa' atau 'bazzar'
         let deleteTargetId = null;
         let deleteSaleTargetId = null;
         let currentPaketKey = null;
@@ -768,6 +846,7 @@
         function saveData() {
             localStorage.setItem('ljt_items', JSON.stringify(items));
             localStorage.setItem('ljt_sales', JSON.stringify(sales));
+            localStorage.setItem('ljt_expenses', JSON.stringify(expenses));
             localStorage.setItem('ljt_customers', JSON.stringify(customers));
             localStorage.setItem('ljt_settings', JSON.stringify(settings));
         }
@@ -942,7 +1021,19 @@
                     renderCustomerSuggestions();
                 }
 
-                if (rawList || (data && Array.isArray(data.penjualan))) {
+                if (data && (Array.isArray(data.pengeluaran) || Array.isArray(data.expenses))) {
+                    const rawExp = Array.isArray(data.pengeluaran) ? data.pengeluaran : data.expenses;
+                    expenses = rawExp.map(ex => ({
+                        id: ex.id || ('EXP-' + Math.random().toString(36).slice(2, 8)),
+                        date: ex.date || ex.tanggal || new Date().toISOString(),
+                        title: ex.title || ex.keterangan || ex.nama || '',
+                        category: ex.category || ex.kategori || 'Lainnya',
+                        amount: Number(ex.amount ?? ex.nominal ?? ex.jumlah) || 0
+                    })).filter(ex => ex.title && ex.amount > 0)
+                       .sort((a, b) => new Date(b.date) - new Date(a.date));
+                }
+
+                if (rawList || (data && (Array.isArray(data.penjualan) || Array.isArray(data.pengeluaran) || Array.isArray(data.expenses)))) {
                     saveData();
                     renderStock();
                     renderMenuButtons();
@@ -950,8 +1041,9 @@
                         renderDashboard();
                     }
                     if (showFeedback) {
-                        const saleInfo = (data && Array.isArray(data.penjualan)) ? ` & ${sales.length} transaksi` : '';
-                        showToast(`Berhasil sinkronkan ${updatedCount} barang${saleInfo}!`);
+                        const saleInfo = (data && Array.isArray(data.penjualan)) ? `, ${sales.length} transaksi` : '';
+                        const expInfo = (data && (Array.isArray(data.pengeluaran) || Array.isArray(data.expenses))) ? `, ${expenses.length} pengeluaran` : '';
+                        showToast(`Berhasil sinkronkan ${updatedCount} barang${saleInfo}${expInfo}!`);
                     }
                 } else if (showFeedback) {
                     showToast('Format data dari Google Sheets tidak dikenali!');
@@ -1320,6 +1412,54 @@
             showToast(`${name} ditambahkan`);
         }
 
+        function setSaleMode(mode) {
+            saleMode = mode === 'bazzar' ? 'bazzar' : 'biasa';
+            const isBazzar = saleMode === 'bazzar';
+
+            const btnBiasa = document.getElementById('btn-mode-biasa');
+            const btnBazzar = document.getElementById('btn-mode-bazzar');
+            if (btnBiasa && btnBazzar) {
+                btnBiasa.className = !isBazzar
+                    ? 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-orange-600 text-white shadow-sm transition cursor-pointer'
+                    : 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+                btnBazzar.className = isBazzar
+                    ? 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white shadow-sm transition cursor-pointer'
+                    : 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+            }
+
+            const heading = document.getElementById('paketPempekHeading');
+            if (heading) {
+                heading.textContent = isBazzar ? 'Paket Pempek (Harga Asli - Tanpa Diskon)' : 'Paket Pempek (Diskon Rp 500)';
+            }
+
+            ['paket1', 'paket2', 'paket3'].forEach(key => {
+                const cfg = PAKET_CONFIG[key];
+                const el = document.getElementById(key + 'PriceLabel');
+                if (el) el.textContent = formatRp(isBazzar ? cfg.normalPrice : cfg.price);
+            });
+
+            // Perbarui harga item paket pempek yang sudah ada di keranjang sesuai mode aktif
+            cart.forEach(c => {
+                if (c.paketKey && PAKET_CONFIG[c.paketKey]) {
+                    const cfg = PAKET_CONFIG[c.paketKey];
+                    c.price = isBazzar ? cfg.normalPrice : cfg.price;
+                }
+            });
+
+            // Isi otomatis Nomor Rumah Pemesan menjadi "Bazzar" saat Mode Bazzar aktif
+            const buyerHouseEl = document.getElementById('buyerHouse');
+            if (buyerHouseEl) {
+                if (isBazzar) {
+                    buyerHouseEl.value = 'Bazzar';
+                } else if (buyerHouseEl.value.trim().toLowerCase() === 'bazzar') {
+                    buyerHouseEl.value = '';
+                }
+            }
+
+            renderCart();
+            showToast(isBazzar ? 'Mode Bazzar aktif (Harga Asli, tanpa diskon)' : 'Mode Jualan Biasa aktif (Dengan diskon)');
+        }
+
         function openPaketModal(key, cartIdx = null) {
             currentPaketKey = key;
             editingCartIndex = cartIdx;
@@ -1329,8 +1469,10 @@
                 paketQty = { lenjer: 0, adaan: 0, kulit: 0, telur: 0 };
             }
             const cfg = PAKET_CONFIG[key];
-            document.getElementById('paketModalTitle').textContent = (cartIdx !== null ? 'Edit ' : '') + `${cfg.name} - ${formatRp(cfg.price)}`;
-            document.getElementById('paketModalSubtitle').textContent = cfg.subtitle;
+            const isBazzar = saleMode === 'bazzar';
+            const activePrice = isBazzar ? cfg.normalPrice : cfg.price;
+            document.getElementById('paketModalTitle').textContent = (cartIdx !== null ? 'Edit ' : '') + `${cfg.name} - ${formatRp(activePrice)}`;
+            document.getElementById('paketModalSubtitle').textContent = cfg.subtitle + (isBazzar ? ' (Harga Asli / Bazzar)' : ' (Diskon Rp 500)');
             document.getElementById('btnConfirmPaket').textContent = cartIdx !== null ? 'Simpan Perubahan' : 'Tambah ke Keranjang';
             updatePaketModalUI();
             document.getElementById('paketModal').classList.remove('hidden');
@@ -1393,10 +1535,11 @@
             if (paketQty.kulit) parts.push(`${paketQty.kulit} Kulit`);
             if (paketQty.telur) parts.push(`${paketQty.telur} Telur`);
 
+            const activePrice = saleMode === 'bazzar' ? cfg.normalPrice : cfg.price;
             const estCost = (paketQty.lenjer + paketQty.adaan) * 2500 + (paketQty.kulit + paketQty.telur) * 3000;
             const itemData = {
                 name: `${cfg.name} (${parts.join(', ')})`,
-                price: cfg.price,
+                price: activePrice,
                 cost: estCost,
                 qty: editingCartIndex !== null ? cart[editingCartIndex].qty : 1,
                 isPaket: true,
@@ -1452,6 +1595,9 @@
         }
 
         function getPempekSatuanDiscount() {
+            if (saleMode === 'bazzar') {
+                return { eligibleQty: 0, bundles: 0, amount: 0 };
+            }
             const eligibleQty = cart.reduce((sum, c) => {
                 if (c.isPaket) return sum;
                 const nameLower = String(c.name || '').toLowerCase();
@@ -1596,21 +1742,22 @@
             syncToSheet({ type: 'sync_stok', items });
 
             // Struk WhatsApp TANPA status Lunas / Belum Bayar
+            const isBazzar = saleMode === 'bazzar';
             const receiptItemLines = [];
             let paketDiscountTotal = 0;
             sale.items.forEach(c => {
                 receiptItemLines.push(`- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`);
-                if (c.paketKey || /paket\s+pempek/i.test(String(c.name || ''))) {
+                if (!isBazzar && (c.paketKey || /paket\s+pempek/i.test(String(c.name || '')))) {
                     const pDisc = 500 * Number(c.qty || 1);
                     paketDiscountTotal += pDisc;
                     receiptItemLines.push(`  _(Sudah termasuk diskon paket Rp ${pDisc.toLocaleString('id-ID')})_`);
                 }
             });
             const discountLines = [];
-            if (discount.amount > 0) {
+            if (!isBazzar && discount.amount > 0) {
                 discountLines.push(`Diskon Pempek (${discount.bundles * 5} pcs) : -${formatRp(discount.amount)}`);
             }
-            if (paketDiscountTotal > 0) {
+            if (!isBazzar && paketDiscountTotal > 0) {
                 discountLines.push(`Diskon Paket Pempek : -${formatRp(paketDiscountTotal)} (termasuk di harga)`);
             }
 
@@ -1638,7 +1785,7 @@
             lucide.createIcons();
 
             cart = [];
-            document.getElementById('buyerHouse').value = '';
+            document.getElementById('buyerHouse').value = saleMode === 'bazzar' ? 'Bazzar' : '';
             document.getElementById('buyerPhone').value = '';
             document.getElementById('paymentStatus').value = 'Belum Bayar';
             setDefaultBuyerDate();
@@ -1653,6 +1800,51 @@
             if (!el) return;
             const now = new Date();
             el.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function setDefaultExpenseDate() {
+            const el = document.getElementById('expenseDate');
+            if (!el) return;
+            const now = new Date();
+            el.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        document.getElementById('formExpense').addEventListener('submit', e => {
+            e.preventDefault();
+            const dateInput = document.getElementById('expenseDate').value;
+            const title = document.getElementById('expenseTitle').value.trim();
+            const category = document.getElementById('expenseCategory').value;
+            const amount = Number(document.getElementById('expenseAmount').value);
+            if (!title || !amount || amount <= 0) return;
+
+            let expDate = new Date();
+            if (dateInput) {
+                const [y, m, d] = dateInput.split('-').map(Number);
+                expDate.setFullYear(y, m - 1, d);
+            }
+
+            const exp = {
+                id: 'EXP-' + Date.now(),
+                date: expDate.toISOString(),
+                title,
+                category,
+                amount
+            };
+            expenses.unshift(exp);
+            saveData();
+            syncToSheet({ type: 'add_expense', expense: exp });
+            e.target.reset();
+            setDefaultExpenseDate();
+            renderDashboard();
+            showToast(`Pengeluaran "${title}" berhasil dicatat!`);
+        });
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(x => x.id !== id);
+            saveData();
+            syncToSheet({ type: 'delete_expense', id });
+            renderDashboard();
+            showToast('Pengeluaran berhasil dihapus!');
         }
 
         function closeReceiptModal() {
@@ -1766,18 +1958,54 @@
                 return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
             });
 
+            const filteredExpenses = expenses.filter(ex => {
+                const d = new Date(ex.date);
+                const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+                if (currentFilter === 'day') return d.toDateString() === now.toDateString();
+                if (currentFilter === 'week') return diffDays <= 7;
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            });
+
             const rev = filtered.reduce((a, b) => a + b.total, 0);
             const cst = filtered.reduce((a, b) => a + b.cost, 0);
-            const prf = rev - cst;
+            const expTotal = filteredExpenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+            const prf = rev - cst - expTotal;
             const piutang = filtered
                 .filter(s => normalizeStatus(s.paymentStatus) === 'Belum Bayar')
                 .reduce((a, b) => a + b.total, 0);
 
             document.getElementById('kpiRevenue').textContent = formatRp(rev);
             document.getElementById('kpiCost').textContent = formatRp(cst);
+            document.getElementById('kpiExpense').textContent = formatRp(expTotal);
             document.getElementById('kpiProfit').textContent = formatRp(prf);
             document.getElementById('kpiOrders').textContent = filtered.length;
             document.getElementById('kpiPiutang').textContent = formatRp(piutang);
+
+            const expBadge = document.getElementById('expenseTotalBadge');
+            if (expBadge) expBadge.textContent = formatRp(expTotal);
+
+            const expBody = document.getElementById('expenseTableBody');
+            if (expBody) {
+                if (filteredExpenses.length === 0) {
+                    expBody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">Belum ada pengeluaran pada periode ini</td></tr>';
+                } else {
+                    expBody.innerHTML = filteredExpenses.map(ex => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${new Date(ex.date).toLocaleDateString('id-ID')}</td>
+                            <td class="px-4 py-3 font-semibold text-slate-800">${ex.title}</td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${ex.category || 'Lainnya'}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right font-bold text-rose-600 whitespace-nowrap">${formatRp(ex.amount)}</td>
+                            <td class="px-4 py-3 text-center">
+                                <button type="button" onclick="deleteExpense('${ex.id}')" title="Hapus Pengeluaran" class="text-slate-400 hover:text-red-600 transition cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
 
             renderTopProducts(filtered);
 
@@ -1846,11 +2074,11 @@
             salesChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Pemasukan', 'Modal', 'Laba Bersih'],
+                    labels: ['Pemasukan', 'Modal', 'Pengeluaran', 'Laba Bersih'],
                     datasets: [{
                         label: 'Rupiah (Rp)',
-                        data: [rev, cst, prf],
-                        backgroundColor: ['#ea580c', '#64748b', '#10b981'],
+                        data: [rev, cst, expTotal, prf],
+                        backgroundColor: ['#ea580c', '#64748b', '#e11d48', '#10b981'],
                         borderRadius: 8
                     }]
                 },
@@ -2053,6 +2281,7 @@
         window.onload = function () {
             initPwaManifest();
             setDefaultBuyerDate();
+            setDefaultExpenseDate();
             syncCustomersFromSales();
             renderCustomerSuggestions();
             renderStock();
