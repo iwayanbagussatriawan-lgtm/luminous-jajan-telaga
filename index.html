@@ -178,8 +178,8 @@
                 </div>
             </div>
 
-            <!-- 3 Kartu Ringkasan Stok -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- 4 Kartu Ringkasan Stok -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500">Total Jenis Produk</p>
                     <p id="summaryTotalProducts" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
@@ -191,6 +191,10 @@
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500">Nilai Aset Stok (Modal)</p>
                     <p id="summaryAssetValue" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50/40 shadow-sm">
+                    <p class="text-xs font-semibold text-emerald-700">Potensi Laba</p>
+                    <p id="summaryPotentialProfit" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">Rp 0</p>
                 </div>
             </div>
 
@@ -316,9 +320,13 @@
                         <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="shopping-bag" class="w-4 h-4 text-orange-400"></i>
-                                <h2 class="font-bold text-sm">Rincian Pesanan</h2>
+                                <h2 id="cartHeaderTitle" class="font-bold text-sm">Rincian Pesanan</h2>
                             </div>
                             <button type="button" onclick="clearCart()" class="text-[11px] text-slate-300 hover:text-white underline cursor-pointer">Kosongkan</button>
+                        </div>
+                        <div id="editSaleBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-amber-800">
+                            <span class="font-semibold truncate">Mode Edit: <strong id="editSaleBannerLabel"></strong></span>
+                            <button type="button" onclick="cancelEditSale()" class="text-[11px] font-bold text-red-600 hover:underline shrink-0 cursor-pointer">Batal Edit</button>
                         </div>
                         <div id="cartItemsList" class="p-4 space-y-2.5 max-h-80 overflow-y-auto divide-y divide-slate-100">
                             <p class="text-center text-slate-400 text-xs py-8">Belum ada barang dipilih</p>
@@ -335,13 +343,21 @@
                                     <option value="Lunas">Lunas</option>
                                 </select>
                             </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                                <select id="paymentMethod" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                                    <option value="Cash" selected>Cash</option>
+                                    <option value="Transfer">Transfer</option>
+                                    <option value="QRIS">QRIS</option>
+                                </select>
+                            </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-sm font-semibold text-slate-600">Total Harga</span>
                                 <span id="cartTotalDisplay" class="text-xl font-extrabold text-orange-600">Rp 0</span>
                             </div>
-                            <button type="button" onclick="processCheckout()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm text-sm cursor-pointer">
+                            <button type="button" onclick="processCheckout()" id="btnCheckoutSubmit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm text-sm cursor-pointer">
                                 <i data-lucide="check-circle" class="w-4 h-4"></i>
-                                Simpan & Buat Struk WA
+                                <span id="btnCheckoutLabel">Simpan &amp; Buat Struk WA</span>
                             </button>
                         </div>
                     </div>
@@ -369,38 +385,93 @@
                     <i data-lucide="calendar" class="w-5 h-5 text-orange-600"></i>
                     <h2 class="font-bold text-slate-800">Ringkasan & Grafik Penjualan</h2>
                 </div>
-                <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
-                    <button type="button" id="filter-day" onclick="setDashboardFilter('day')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white transition cursor-pointer">Per Hari</button>
-                    <button type="button" id="filter-week" onclick="setDashboardFilter('week')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Per Minggu</button>
-                    <button type="button" id="filter-month" onclick="setDashboardFilter('month')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Per Bulan</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button type="button" id="filter-day" onclick="setDashboardFilter('day')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white transition cursor-pointer">Per Hari</button>
+                        <button type="button" id="filter-week" onclick="setDashboardFilter('week')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Per Minggu</button>
+                        <button type="button" id="filter-month" onclick="setDashboardFilter('month')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Per Bulan</button>
+                        <button type="button" id="filter-all" onclick="setDashboardFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Semua</button>
+                    </div>
+                    <input type="month" id="dashboardMonthPicker" onchange="setDashboardFilter('month')" class="hidden rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-orange-500 outline-none cursor-pointer" title="Pilih bulan dan tahun">
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <p class="text-xs font-semibold text-slate-500">Total Pemasukan</p>
-                    <p id="kpiRevenue" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp 0</p>
+            <!-- Kartu KPI Dashboard -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                    <p class="text-[11px] font-semibold text-slate-500">Total Pemasukan</p>
+                    <p id="kpiRevenue" class="text-base sm:text-lg font-extrabold text-orange-600 mt-1">Rp 0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <p class="text-xs font-semibold text-slate-500">Total Modal</p>
-                    <p id="kpiCost" class="text-lg sm:text-xl font-extrabold text-slate-700 mt-1">Rp 0</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                    <p class="text-[11px] font-semibold text-slate-500">Total Modal</p>
+                    <p id="kpiCost" class="text-base sm:text-lg font-extrabold text-slate-700 mt-1">Rp 0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-rose-200 bg-rose-50/40 shadow-sm">
-                    <p class="text-xs font-semibold text-rose-700">Pengeluaran</p>
-                    <p id="kpiExpense" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp 0</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-rose-200 bg-rose-50/40 shadow-sm">
+                    <p class="text-[11px] font-semibold text-rose-700">Pengeluaran</p>
+                    <p id="kpiExpense" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1">Rp 0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 shadow-sm">
-                    <p class="text-xs font-semibold text-emerald-700">Laba Bersih</p>
-                    <p id="kpiProfit" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">Rp 0</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-amber-200 bg-amber-50/40 shadow-sm">
+                    <p class="text-[11px] font-semibold text-amber-800">Laba Kotor</p>
+                    <p id="kpiGrossProfit" class="text-base sm:text-lg font-extrabold text-amber-600 mt-1">Rp 0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-orange-200 bg-orange-50/40 shadow-sm">
-                    <p class="text-xs font-semibold text-orange-700">Jumlah Transaksi</p>
-                    <p id="kpiOrders" class="text-lg sm:text-xl font-extrabold text-orange-600 mt-1">0</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/40 shadow-sm">
+                    <p class="text-[11px] font-semibold text-emerald-800">Arus Kas (Sisa Uang)</p>
+                    <p id="kpiNetProfit" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-1">Rp 0</p>
                 </div>
-                <div onclick="setHistoryStatusFilter('Belum Bayar')" class="bg-white rounded-2xl p-4 border border-red-200 bg-red-50/40 shadow-sm cursor-pointer hover:border-red-400 transition" title="Klik untuk menampilkan semua transaksi Belum Bayar">
-                    <p class="text-xs font-semibold text-red-700">Piutang (Belum Bayar)</p>
-                    <p id="kpiPiutang" class="text-lg sm:text-xl font-extrabold text-red-600 mt-1">Rp 0</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                    <p class="text-[11px] font-semibold text-slate-500">Total Transaksi</p>
+                    <p id="kpiOrders" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-red-200 bg-red-50/40 shadow-sm">
+                    <p class="text-[11px] font-semibold text-red-700">Piutang (Belum Bayar)</p>
+                    <p id="kpiPiutang" class="text-base sm:text-lg font-extrabold text-red-600 mt-1">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- Rekap Total per Metode Pembayaran (Khusus Transaksi Lunas) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-4 h-4 text-orange-600"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">Rekap Metode Pembayaran (Lunas)</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="paymentSummaryLabel" class="text-[11px] font-medium text-slate-500">Sesuai filter periode aktif</span>
+                        <input type="date" id="paymentSummaryDate" onchange="renderDashboard()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-orange-500 outline-none cursor-pointer" title="Filter rekap per tanggal">
+                        <button type="button" id="btnResetPaymentDate" onclick="resetPaymentSummaryDate()" class="hidden text-[11px] font-bold text-orange-600 hover:text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg cursor-pointer">Ikuti Periode</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="rounded-xl p-3.5 border border-emerald-200 bg-emerald-50/50 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Cash (Tunai)</p>
+                            <p id="kpiCashTotal" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5">Rp 0</p>
+                            <p id="kpiCashCount" class="text-[11px] text-emerald-700/80 mt-0.5">0 transaksi</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="banknote" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="rounded-xl p-3.5 border border-blue-200 bg-blue-50/50 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wide">Transfer Bank</p>
+                            <p id="kpiTransferTotal" class="text-lg sm:text-xl font-extrabold text-blue-700 mt-0.5">Rp 0</p>
+                            <p id="kpiTransferCount" class="text-[11px] text-blue-700/80 mt-0.5">0 transaksi</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="rounded-xl p-3.5 border border-purple-200 bg-purple-50/50 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-purple-800 uppercase tracking-wide">QRIS</p>
+                            <p id="kpiQrisTotal" class="text-lg sm:text-xl font-extrabold text-purple-700 mt-0.5">Rp 0</p>
+                            <p id="kpiQrisCount" class="text-[11px] text-purple-700/80 mt-0.5">0 transaksi</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="qr-code" class="w-5 h-5"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -741,6 +812,16 @@
         <span id="toastMessage" class="truncate">Berhasil</span>
     </div>
 
+    <!-- ==================== FLOATING SCROLL BUTTONS (ATAS / BAWAH) ==================== -->
+    <div id="scrollButtons" class="fixed right-4 bottom-24 lg:bottom-6 z-40 flex flex-col gap-2">
+        <button type="button" onclick="scrollToTop()" title="Ke Paling Atas" aria-label="Scroll ke paling atas" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-orange-600 text-white shadow-lg border border-white/20 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="scrollToBottom()" title="Ke Paling Bawah" aria-label="Scroll ke paling bawah" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-orange-600 text-white shadow-lg border border-white/20 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
+    </div>
+
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyBwqthVZ1GNmYw06U-NDDgRiAk-Zn9aB64QBY7nij9McSPnjpsdPAfPnLpC2HA_qV6yQ/exec';
@@ -779,6 +860,8 @@
 
         let cart = [];
         let saleMode = 'biasa'; // 'biasa' atau 'bazzar'
+        let editingSaleId = null;
+        let editingSaleOriginal = null;
         let deleteTargetId = null;
         let deleteSaleTargetId = null;
         let currentPaketKey = null;
@@ -837,6 +920,15 @@
         function scrollToCart() {
             const el = document.getElementById('cartSection');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToBottom() {
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: maxScroll, behavior: 'smooth' });
         }
 
         function formatRp(num) {
@@ -996,25 +1088,29 @@
                 }
 
                 if (data && Array.isArray(data.penjualan)) {
-                    const localStatusMap = new Map(sales.map(x => [String(x.id).trim(), x.paymentStatus]));
+                    const localSaleMap = new Map(sales.map(x => [String(x.id).trim(), x]));
                     sales = data.penjualan.map(s => {
                         const sid = String(s.id || '').trim();
-                        const localStatus = localStatusMap.get(sid);
+                        const localSale = localSaleMap.get(sid);
                         const sheetStatus = s.paymentStatus ?? s.statusPembayaran ?? s.status ?? '';
                         const finalStatus = String(sheetStatus).trim()
-                            ? normalizeStatus(sheetStatus, localStatus || 'Belum Bayar')
-                            : normalizeStatus(localStatus, 'Belum Bayar');
+                            ? normalizeStatus(sheetStatus, localSale?.paymentStatus || 'Belum Bayar')
+                            : normalizeStatus(localSale?.paymentStatus, 'Belum Bayar');
+                        const houseVal = s.house || '';
+                        const inferredMode = houseVal.trim().toLowerCase() === 'bazzar' ? 'bazzar' : 'biasa';
                         return {
                             id: s.id,
                             date: s.date,
-                            house: s.house || '',
+                            house: houseVal,
                             phone: String(s.phone || '').replace(/^'+/, '').replace(/#ERROR!/gi, '').trim(),
                             detail: s.detail || '',
                             items: Array.isArray(s.items) ? s.items : [],
                             total: Number(s.total) || 0,
                             cost: Number(s.cost) || 0,
                             profit: Number(s.profit) || 0,
-                            paymentStatus: finalStatus
+                            paymentStatus: finalStatus,
+                            paymentMethod: s.paymentMethod || localSale?.paymentMethod || 'Cash',
+                            saleMode: s.saleMode || localSale?.saleMode || inferredMode
                         };
                     }).sort((a, b) => new Date(b.date) - new Date(a.date));
                     syncCustomersFromSales();
@@ -1137,10 +1233,13 @@
             const totalProducts = items.length;
             const totalPcs = items.reduce((sum, i) => sum + Number(i.stock || 0), 0);
             const totalAsset = items.reduce((sum, i) => sum + (Number(i.cost || 0) * Number(i.stock || 0)), 0);
+            const totalPotential = items.reduce((sum, i) => sum + (Number(i.price || 0) * Number(i.stock || 0)), 0);
+            const totalPotentialProfit = totalPotential - totalAsset;
 
             document.getElementById('summaryTotalProducts').textContent = totalProducts.toLocaleString('id-ID');
             document.getElementById('summaryTotalPcs').textContent = totalPcs.toLocaleString('id-ID');
             document.getElementById('summaryAssetValue').textContent = formatRp(totalAsset);
+            document.getElementById('summaryPotentialProfit').textContent = formatRp(totalPotentialProfit);
 
             const filteredItems = searchQuery
                 ? items.filter(item => item.name.toLowerCase().includes(searchQuery))
@@ -1448,12 +1547,12 @@
 
             // Isi otomatis Nomor Rumah Pemesan menjadi "Bazzar" saat Mode Bazzar aktif
             const buyerHouseEl = document.getElementById('buyerHouse');
-            if (buyerHouseEl) {
-                if (isBazzar) {
+            if (isBazzar) {
+                if (buyerHouseEl && !editingSaleId) {
                     buyerHouseEl.value = 'Bazzar';
-                } else if (buyerHouseEl.value.trim().toLowerCase() === 'bazzar') {
-                    buyerHouseEl.value = '';
                 }
+            } else if (buyerHouseEl && !editingSaleId && buyerHouseEl.value.trim().toLowerCase() === 'bazzar') {
+                buyerHouseEl.value = '';
             }
 
             renderCart();
@@ -1536,7 +1635,15 @@
             if (paketQty.telur) parts.push(`${paketQty.telur} Telur`);
 
             const activePrice = saleMode === 'bazzar' ? cfg.normalPrice : cfg.price;
-            const estCost = (paketQty.lenjer + paketQty.adaan) * 2500 + (paketQty.kulit + paketQty.telur) * 3000;
+            const lenjerItem = findPempekItem('lenjer');
+            const adaanItem = findPempekItem('adaan');
+            const kulitItem = findPempekItem('kulit');
+            const telurItem = findPempekItem('telur');
+            const estCost =
+                (paketQty.lenjer * Number(lenjerItem ? lenjerItem.cost : 2500)) +
+                (paketQty.adaan * Number(adaanItem ? adaanItem.cost : 2500)) +
+                (paketQty.kulit * Number(kulitItem ? kulitItem.cost : 3000)) +
+                (paketQty.telur * Number(telurItem ? telurItem.cost : 3000));
             const itemData = {
                 name: `${cfg.name} (${parts.join(', ')})`,
                 price: activePrice,
@@ -1600,83 +1707,161 @@
             }
             const eligibleQty = cart.reduce((sum, c) => {
                 if (c.isPaket) return sum;
-                const nameLower = String(c.name || '').toLowerCase();
-                if (nameLower.includes('pempek') && !nameLower.includes('kapal selam')) {
-                    return sum + Number(c.qty || 0);
-                }
-                return sum;
+                const name = String(c.name || '').toLowerCase();
+                if (!name.includes('pempek') || name.includes('kapal selam')) return sum;
+                return sum + Number(c.qty || 0);
             }, 0);
             const bundles = Math.floor(eligibleQty / 5);
             return { eligibleQty, bundles, amount: bundles * 500 };
         }
 
-        function renderCart() {
-            const container = document.getElementById('cartItemsList');
-            const discountRow = document.getElementById('cartDiscountRow');
-            if (cart.length === 0) {
-                container.innerHTML = '<p class="text-center text-slate-400 text-xs py-8">Belum ada barang dipilih</p>';
-                document.getElementById('cartTotalDisplay').textContent = 'Rp 0';
-                if (discountRow) discountRow.classList.add('hidden');
-                updateMobileCartBar();
-                renderMenuButtons();
-                return;
-            }
-            let subtotal = 0;
-            container.innerHTML = cart.map((c, idx) => {
-                subtotal += c.price * c.qty;
-                const editBtn = c.paketKey ? `
-                    <button type="button" onclick="openPaketModal('${c.paketKey}', ${idx})" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 hover:text-amber-700 mt-1 cursor-pointer">
-                        <i data-lucide="pencil" class="w-3 h-3"></i> Edit
-                    </button>
-                ` : '';
-                return `
-                    <div class="pt-2.5 first:pt-0 flex items-start justify-between gap-2">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-bold text-slate-800 leading-snug">${c.name}</p>
-                            <p class="text-[11px] text-orange-600 font-semibold">${formatRp(c.price)} x ${c.qty}</p>
-                            ${editBtn}
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">-</button>
-                            <span class="text-xs font-bold w-4 text-center">${c.qty}</span>
-                            <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-700 text-xs font-bold cursor-pointer">+</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const discount = getPempekSatuanDiscount();
-            const finalTotal = Math.max(0, subtotal - discount.amount);
-            if (discountRow) {
-                if (discount.amount > 0) {
-                    document.getElementById('cartDiscountLabel').textContent = `${discount.bundles * 5} pcs`;
-                    document.getElementById('cartDiscountDisplay').textContent = `-${formatRp(discount.amount)}`;
-                    discountRow.classList.remove('hidden');
-                } else {
-                    discountRow.classList.add('hidden');
-                }
-            }
-            document.getElementById('cartTotalDisplay').textContent = formatRp(finalTotal);
-            updateMobileCartBar();
-            renderMenuButtons();
-            lucide.createIcons();
-        }
-
         function formatWaNumber(phone) {
-            let clean = String(phone || '').replace(/\D/g, '');
-            if (!clean) return '';
-            if (clean.startsWith('0')) clean = '62' + clean.slice(1);
-            else if (clean.startsWith('8')) clean = '62' + clean;
-            return clean;
+            let digits = String(phone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            else if (digits.startsWith('8')) digits = '62' + digits;
+            return digits;
         }
 
         function updateWaLink() {
             const link = document.getElementById('waSendLink');
             if (!link) return;
-            const text = encodeURIComponent(lastReceiptText || '');
+            const encoded = encodeURIComponent(lastReceiptText || '');
             link.href = lastBuyerPhone
-                ? `https://wa.me/${lastBuyerPhone}?text=${text}`
-                : `https://wa.me/?text=${text}`;
+                ? `https://wa.me/${lastBuyerPhone}?text=${encoded}`
+                : `https://wa.me/?text=${encoded}`;
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartItemsList');
+            const totalDisplay = document.getElementById('cartTotalDisplay');
+            const discountRow = document.getElementById('cartDiscountRow');
+            const discountLabel = document.getElementById('cartDiscountLabel');
+            const discountDisplay = document.getElementById('cartDiscountDisplay');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<p class="text-center text-slate-400 text-xs py-8">Belum ada barang dipilih</p>';
+                totalDisplay.textContent = 'Rp 0';
+                if (discountRow) discountRow.classList.add('hidden');
+                renderMenuButtons();
+                updateMobileCartBar();
+                return;
+            }
+
+            list.innerHTML = cart.map((c, idx) => `
+                <div class="pt-2.5 first:pt-0 flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${c.name}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${formatRp(c.price)} x ${c.qty} = <strong class="text-slate-700">${formatRp(c.price * c.qty)}</strong></p>
+                        ${c.paketKey ? `<button type="button" onclick="openPaketModal('${c.paketKey}', ${idx})" class="text-[10px] font-bold text-orange-600 hover:underline mt-0.5 cursor-pointer">Ubah isi paket</button>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs cursor-pointer">-</button>
+                        <span class="w-5 text-center text-xs font-bold">${c.qty}</span>
+                        <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-700 font-bold text-xs cursor-pointer">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+            const discount = getPempekSatuanDiscount();
+            const total = Math.max(0, subtotal - discount.amount);
+
+            if (discountRow && discountLabel && discountDisplay) {
+                if (discount.amount > 0) {
+                    discountLabel.textContent = `${discount.bundles * 5} pcs`;
+                    discountDisplay.textContent = `-${formatRp(discount.amount)}`;
+                    discountRow.classList.remove('hidden');
+                } else {
+                    discountRow.classList.add('hidden');
+                }
+            }
+
+            totalDisplay.textContent = formatRp(total);
+            renderMenuButtons();
+            updateMobileCartBar();
+        }
+
+        function startEditSale(id) {
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
+            if (!s) return;
+
+            if (editingSaleId) {
+                cancelEditSale(true);
+            }
+
+            editingSaleId = s.id;
+            editingSaleOriginal = JSON.parse(JSON.stringify(s));
+
+            // Kembalikan stok lama sementara agar stok yang tersedia akurat saat diedit
+            if (Array.isArray(s.items)) {
+                s.items.forEach(c => {
+                    if (c.paketQty) {
+                        ['lenjer', 'adaan', 'kulit', 'telur'].forEach(k => {
+                            const itm = findPempekItem(k);
+                            if (itm && c.paketQty[k]) itm.stock += (c.paketQty[k] * c.qty);
+                        });
+                    } else if (c.refId) {
+                        const itm = items.find(i => i.id === c.refId);
+                        if (itm) itm.stock += c.qty * (c.packSize || 1);
+                    }
+                });
+            }
+
+            // Muat mode & data pemesan
+            setSaleMode(s.saleMode === 'bazzar' ? 'bazzar' : 'biasa');
+            const d = new Date(s.date);
+            if (!isNaN(d.getTime())) {
+                document.getElementById('buyerDate').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            document.getElementById('buyerHouse').value = s.house || '';
+            document.getElementById('buyerPhone').value = s.phone || '';
+            document.getElementById('paymentStatus').value = normalizeStatus(s.paymentStatus);
+            document.getElementById('paymentMethod').value = s.paymentMethod || 'Cash';
+
+            // Muat isi keranjang
+            cart = Array.isArray(s.items) ? JSON.parse(JSON.stringify(s.items)) : [];
+
+            // Tampilkan banner Mode Edit
+            document.getElementById('editSaleBanner').classList.remove('hidden');
+            document.getElementById('editSaleBannerLabel').textContent = `${s.house || s.id} (${formatRp(s.total)})`;
+            document.getElementById('btnCheckoutLabel').textContent = 'Simpan Perubahan Transaksi';
+            document.getElementById('cartHeaderTitle').textContent = 'Edit Pesanan';
+
+            switchTab('penjualan');
+            renderCart();
+            showToast(`Memuat pesanan ${s.house} untuk diedit`);
+        }
+
+        function cancelEditSale(silent = false) {
+            if (editingSaleOriginal && Array.isArray(editingSaleOriginal.items)) {
+                // Potong kembali stok asli karena batal edit
+                editingSaleOriginal.items.forEach(c => {
+                    if (c.paketQty) {
+                        ['lenjer', 'adaan', 'kulit', 'telur'].forEach(k => {
+                            const itm = findPempekItem(k);
+                            if (itm && c.paketQty[k]) itm.stock = Math.max(0, itm.stock - (c.paketQty[k] * c.qty));
+                        });
+                    } else if (c.refId) {
+                        const itm = items.find(i => i.id === c.refId);
+                        if (itm) itm.stock = Math.max(0, itm.stock - (c.qty * (c.packSize || 1)));
+                    }
+                });
+            }
+            editingSaleId = null;
+            editingSaleOriginal = null;
+            cart = [];
+            document.getElementById('editSaleBanner').classList.add('hidden');
+            document.getElementById('btnCheckoutLabel').textContent = 'Simpan & Buat Struk WA';
+            document.getElementById('cartHeaderTitle').textContent = 'Rincian Pesanan';
+            document.getElementById('buyerHouse').value = saleMode === 'bazzar' ? 'Bazzar' : '';
+            document.getElementById('buyerPhone').value = '';
+            document.getElementById('paymentStatus').value = 'Belum Bayar';
+            document.getElementById('paymentMethod').value = 'Cash';
+            setDefaultBuyerDate();
+            renderCart();
+            renderStock();
+            if (!silent) showToast('Edit transaksi dibatalkan');
         }
 
         function processCheckout() {
@@ -1684,6 +1869,7 @@
             const phone = document.getElementById('buyerPhone').value.trim();
             const dateInput = document.getElementById('buyerDate').value;
             const paymentStatus = document.getElementById('paymentStatus').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
             if (!house) {
                 showToast('Masukkan nomor rumah pemesan!');
                 document.getElementById('buyerHouse').focus();
@@ -1724,21 +1910,30 @@
             });
 
             const sale = {
-                id: 'TRX-' + Date.now(),
+                id: editingSaleId || ('TRX-' + Date.now()),
                 date: saleDate.toISOString(),
                 house,
                 phone,
                 paymentStatus: normalizeStatus(paymentStatus),
+                paymentMethod: paymentMethod || 'Cash',
+                saleMode: saleMode,
                 detail: cart.map(c => `${c.name} (${c.qty}x)`).join(', '),
                 items: cart.map(c => ({ ...c })),
                 total,
                 cost,
                 profit
             };
-            sales.unshift(sale);
+            const isUpdating = Boolean(editingSaleId);
+            if (isUpdating) {
+                const idx = sales.findIndex(x => String(x.id).trim() === String(editingSaleId).trim());
+                if (idx !== -1) sales[idx] = sale;
+                else sales.unshift(sale);
+            } else {
+                sales.unshift(sale);
+            }
             saveData();
             renderCustomerSuggestions();
-            syncToSheet({ type: 'add_sale', sale });
+            syncToSheet({ type: isUpdating ? 'update_sale' : 'add_sale', sale });
             syncToSheet({ type: 'sync_stok', items });
 
             // Struk WhatsApp TANPA status Lunas / Belum Bayar
@@ -1767,6 +1962,7 @@
                 '------------------------',
                 `No. Rumah : ${sale.house}`,
                 `Tanggal   : ${new Date(sale.date).toLocaleDateString('id-ID')}`,
+                `Metode    : ${sale.paymentMethod}`,
                 '------------------------',
                 ...receiptItemLines,
                 '------------------------',
@@ -1785,14 +1981,20 @@
             lucide.createIcons();
 
             cart = [];
+            editingSaleId = null;
+            editingSaleOriginal = null;
+            document.getElementById('editSaleBanner').classList.add('hidden');
+            document.getElementById('btnCheckoutLabel').textContent = 'Simpan & Buat Struk WA';
+            document.getElementById('cartHeaderTitle').textContent = 'Rincian Pesanan';
             document.getElementById('buyerHouse').value = saleMode === 'bazzar' ? 'Bazzar' : '';
             document.getElementById('buyerPhone').value = '';
             document.getElementById('paymentStatus').value = 'Belum Bayar';
+            document.getElementById('paymentMethod').value = 'Cash';
             setDefaultBuyerDate();
             renderCart();
             renderStock();
             renderMenuButtons();
-            showToast('Transaksi berhasil disimpan!');
+            showToast(isUpdating ? 'Perubahan transaksi berhasil disimpan!' : 'Transaksi berhasil disimpan!');
         }
 
         function setDefaultBuyerDate() {
@@ -1880,14 +2082,33 @@
         }
 
         // ---------- TAB 3: DASHBOARD ----------
+        function setDefaultDashboardMonth() {
+            const el = document.getElementById('dashboardMonthPicker');
+            if (!el || el.value) return;
+            const now = new Date();
+            el.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function resetPaymentSummaryDate() {
+            const el = document.getElementById('paymentSummaryDate');
+            if (el) el.value = '';
+            renderDashboard();
+        }
+
         function setDashboardFilter(f) {
             currentFilter = f;
-            ['day', 'week', 'month'].forEach(k => {
+            ['day', 'week', 'month', 'all'].forEach(k => {
                 const btn = document.getElementById('filter-' + k);
+                if (!btn) return;
                 btn.className = k === f
                     ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white transition cursor-pointer'
                     : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer';
             });
+            const monthPicker = document.getElementById('dashboardMonthPicker');
+            if (monthPicker) {
+                setDefaultDashboardMonth();
+                monthPicker.classList.toggle('hidden', f !== 'month');
+            }
             renderDashboard();
         }
 
@@ -1909,6 +2130,16 @@
             syncToSheet({ type: 'update_payment_status', id: s.id, paymentStatus: 'Belum Bayar' });
             renderDashboard();
             showToast(`Status pesanan ${s.house} dikembalikan ke Belum Bayar!`);
+        }
+
+        function updateSalePaymentMethod(id, method) {
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
+            if (!s) return;
+            s.paymentMethod = method || 'Cash';
+            saveData();
+            syncToSheet({ type: 'update_payment_method', id: s.id, paymentMethod: s.paymentMethod });
+            renderDashboard();
+            showToast(`Metode pembayaran ${s.house} diubah ke ${s.paymentMethod}!`);
         }
 
         function closeDeleteSaleModal() {
@@ -1945,41 +2176,53 @@
                 });
             }
 
-            const deletedId = s.id;
-            sales = sales.filter(x => x.id !== deletedId);
+            sales = sales.filter(x => x.id !== deleteSaleTargetId);
             saveData();
+            syncToSheet({ type: 'delete_sale', id: s.id });
+            syncToSheet({ type: 'sync_stok', items });
+            closeDeleteSaleModal();
             renderStock();
             renderMenuButtons();
             renderDashboard();
-            closeDeleteSaleModal();
-
-            await syncToSheet({ type: 'delete_sale', id: deletedId });
-            await syncToSheet({ type: 'sync_stok', items });
-            showToast('Pesanan dihapus & stok dikembalikan!');
+            showToast(`Pesanan ${s.house} dihapus & stok dikembalikan!`);
         }
 
         function renderDashboard() {
             const now = new Date();
+            const monthPicker = document.getElementById('dashboardMonthPicker');
+            let targetMonth = now.getMonth();
+            let targetYear = now.getFullYear();
+            if (monthPicker && monthPicker.value) {
+                const [y, m] = monthPicker.value.split('-').map(Number);
+                if (!isNaN(y) && !isNaN(m)) {
+                    targetYear = y;
+                    targetMonth = m - 1;
+                }
+            }
+
             const filtered = sales.filter(s => {
+                if (currentFilter === 'all') return true;
                 const d = new Date(s.date);
                 const diffDays = (now - d) / (1000 * 60 * 60 * 24);
                 if (currentFilter === 'day') return d.toDateString() === now.toDateString();
                 if (currentFilter === 'week') return diffDays <= 7;
-                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                return d.getMonth() === targetMonth && d.getFullYear() === targetYear;
             });
 
             const filteredExpenses = expenses.filter(ex => {
+                if (currentFilter === 'all') return true;
                 const d = new Date(ex.date);
                 const diffDays = (now - d) / (1000 * 60 * 60 * 24);
                 if (currentFilter === 'day') return d.toDateString() === now.toDateString();
                 if (currentFilter === 'week') return diffDays <= 7;
-                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                return d.getMonth() === targetMonth && d.getFullYear() === targetYear;
             });
 
             const rev = filtered.reduce((a, b) => a + b.total, 0);
             const cst = filtered.reduce((a, b) => a + b.cost, 0);
             const expTotal = filteredExpenses.reduce((a, b) => a + Number(b.amount || 0), 0);
-            const prf = rev - cst - expTotal;
+            const grossProfit = rev - cst;
+            const netProfit = rev - expTotal;
             const piutang = filtered
                 .filter(s => normalizeStatus(s.paymentStatus) === 'Belum Bayar')
                 .reduce((a, b) => a + b.total, 0);
@@ -1987,9 +2230,56 @@
             document.getElementById('kpiRevenue').textContent = formatRp(rev);
             document.getElementById('kpiCost').textContent = formatRp(cst);
             document.getElementById('kpiExpense').textContent = formatRp(expTotal);
-            document.getElementById('kpiProfit').textContent = formatRp(prf);
+            document.getElementById('kpiGrossProfit').textContent = formatRp(grossProfit);
+            document.getElementById('kpiNetProfit').textContent = formatRp(netProfit);
             document.getElementById('kpiOrders').textContent = filtered.length;
             document.getElementById('kpiPiutang').textContent = formatRp(piutang);
+
+            // Rekap total per Metode Pembayaran (khusus transaksi Lunas)
+            const payDateInput = document.getElementById('paymentSummaryDate');
+            const payDateVal = payDateInput ? payDateInput.value : '';
+            const payLabelEl = document.getElementById('paymentSummaryLabel');
+            const btnResetPayDate = document.getElementById('btnResetPaymentDate');
+
+            let paidSalesSource = filtered;
+            if (payDateVal) {
+                const [py, pm, pd] = payDateVal.split('-').map(Number);
+                paidSalesSource = sales.filter(s => {
+                    const d = new Date(s.date);
+                    return d.getFullYear() === py && (d.getMonth() + 1) === pm && d.getDate() === pd;
+                });
+                if (payLabelEl) {
+                    const dObj = new Date(py, pm - 1, pd);
+                    payLabelEl.textContent = `Tanggal: ${dObj.toLocaleDateString('id-ID')}`;
+                }
+                if (btnResetPayDate) btnResetPayDate.classList.remove('hidden');
+            } else {
+                if (payLabelEl) payLabelEl.textContent = 'Sesuai filter periode aktif';
+                if (btnResetPayDate) btnResetPayDate.classList.add('hidden');
+            }
+
+            const paidSales = paidSalesSource.filter(s => normalizeStatus(s.paymentStatus) === 'Lunas');
+            const methodTotals = { Cash: 0, Transfer: 0, QRIS: 0 };
+            const methodCounts = { Cash: 0, Transfer: 0, QRIS: 0 };
+
+            paidSales.forEach(s => {
+                const rawMethod = String(s.paymentMethod || 'Cash').trim().toLowerCase();
+                let key = 'Cash';
+                if (rawMethod.includes('transfer')) key = 'Transfer';
+                else if (rawMethod.includes('qris')) key = 'QRIS';
+                methodTotals[key] += Number(s.total || 0);
+                methodCounts[key] += 1;
+            });
+
+            const elCashTotal = document.getElementById('kpiCashTotal');
+            if (elCashTotal) {
+                elCashTotal.textContent = formatRp(methodTotals.Cash);
+                document.getElementById('kpiCashCount').textContent = `${methodCounts.Cash} transaksi`;
+                document.getElementById('kpiTransferTotal').textContent = formatRp(methodTotals.Transfer);
+                document.getElementById('kpiTransferCount').textContent = `${methodCounts.Transfer} transaksi`;
+                document.getElementById('kpiQrisTotal').textContent = formatRp(methodTotals.QRIS);
+                document.getElementById('kpiQrisCount').textContent = `${methodCounts.QRIS} transaksi`;
+            }
 
             const expBadge = document.getElementById('expenseTotalBadge');
             if (expBadge) expBadge.textContent = formatRp(expTotal);
@@ -2029,10 +2319,11 @@
                 if (searchQuery) {
                     const houseText = String(s.house || '').toLowerCase();
                     const detailText = String(s.detail || '').toLowerCase();
+                    const methodText = String(s.paymentMethod || '').toLowerCase();
                     const itemsText = Array.isArray(s.items)
                         ? s.items.map(i => String(i.name || '').toLowerCase()).join(' ')
                         : '';
-                    return houseText.includes(searchQuery) || detailText.includes(searchQuery) || itemsText.includes(searchQuery);
+                    return houseText.includes(searchQuery) || detailText.includes(searchQuery) || methodText.includes(searchQuery) || itemsText.includes(searchQuery);
                 }
                 return true;
             });
@@ -2053,23 +2344,40 @@
                     const badgeClass = isUnpaid
                         ? 'bg-red-50 text-red-700 border-red-200'
                         : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    const method = s.paymentMethod || 'Cash';
+                    const modeBadge = s.saleMode === 'bazzar'
+                        ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold ml-1">Bazzar</span>'
+                        : '';
                     return `
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${new Date(s.date).toLocaleString('id-ID')}</td>
-                        <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${s.house}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${s.house}${modeBadge}</td>
                         <td class="px-4 py-3 text-xs text-slate-600">${pesananText}</td>
                         <td class="px-4 py-3 text-right font-bold text-orange-600 whitespace-nowrap">${formatRp(s.total)}</td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${status}</span>
+                            <div class="flex flex-col items-center gap-1">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${status}</span>
+                                <select onchange="updateSalePaymentMethod('${s.id}', this.value)" class="text-[10px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer" title="Ubah metode pembayaran">
+                                    <option value="Cash" ${method === 'Cash' ? 'selected' : ''}>Cash</option>
+                                    <option value="Transfer" ${method === 'Transfer' ? 'selected' : ''}>Transfer</option>
+                                    <option value="QRIS" ${method === 'QRIS' ? 'selected' : ''}>QRIS</option>
+                                </select>
+                            </div>
                         </td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-2">
+                            <div class="inline-flex items-center gap-1.5">
                                 ${isUnpaid
-                                    ? `<button type="button" onclick="markSalePaid('${s.id}')" class="text-xs font-bold text-orange-600 hover:underline cursor-pointer">Tandai Lunas</button>`
-                                    : `<button type="button" onclick="markSaleUnpaid('${s.id}')" class="text-xs font-bold text-slate-500 hover:text-red-600 hover:underline cursor-pointer" title="Kembalikan ke Belum Bayar">Ubah ke Belum Bayar</button>`}
-                                <button type="button" onclick="reopenReceipt('${s.id}')" class="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">Lihat WA</button>
-                                <button type="button" onclick="openDeleteSaleModal('${s.id}')" title="Batalkan & Hapus Pesanan" class="text-slate-400 hover:text-red-600 transition cursor-pointer">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    ? `<button type="button" onclick="markSalePaid('${s.id}')" title="Tandai Lunas" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">Lunas</button>`
+                                    : `<button type="button" onclick="markSaleUnpaid('${s.id}')" title="Kembalikan ke Belum Bayar" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-bold cursor-pointer">Batal</button>`
+                                }
+                                <button type="button" onclick="reopenReceipt('${s.id}')" title="Lihat Struk WA" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 cursor-pointer">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="startEditSale('${s.id}')" title="Edit Transaksi" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 border border-amber-200 cursor-pointer">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteSaleModal('${s.id}')" title="Hapus Transaksi" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </td>
@@ -2084,11 +2392,11 @@
             salesChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Pemasukan', 'Modal', 'Pengeluaran', 'Laba Bersih'],
+                    labels: ['Pemasukan', 'Modal', 'Pengeluaran', 'Laba Kotor', 'Arus Kas'],
                     datasets: [{
                         label: 'Rupiah (Rp)',
-                        data: [rev, cst, expTotal, prf],
-                        backgroundColor: ['#ea580c', '#64748b', '#e11d48', '#10b981'],
+                        data: [rev, cst, expTotal, grossProfit, netProfit],
+                        backgroundColor: ['#ea580c', '#64748b', '#e11d48', '#f59e0b', '#10b981'],
                         borderRadius: 8
                     }]
                 },
@@ -2180,6 +2488,7 @@
         function reopenReceipt(id) {
             const s = sales.find(x => x.id === id);
             if (!s) return;
+            const isBazzar = (s.saleMode === 'bazzar') || String(s.house || '').trim().toLowerCase() === 'bazzar';
             const itemLines = [];
             let paketDiscountTotal = 0;
             let subtotalSatuan = 0;
@@ -2189,7 +2498,7 @@
                     const lineTotal = Number(c.price || 0) * Number(c.qty || 1);
                     subtotalSatuan += lineTotal;
                     itemLines.push(`- ${c.name} (${c.qty}x) = ${formatRp(lineTotal)}`);
-                    if (c.paketKey || /paket\s+pempek/i.test(String(c.name || ''))) {
+                    if (!isBazzar && (c.paketKey || /paket\s+pempek/i.test(String(c.name || '')))) {
                         const pDisc = 500 * Number(c.qty || 1);
                         paketDiscountTotal += pDisc;
                         itemLines.push(`  _(Sudah termasuk diskon paket Rp ${pDisc.toLocaleString('id-ID')})_`);
@@ -2197,21 +2506,23 @@
                 });
             } else {
                 itemLines.push(`- ${s.detail || 'Pesanan'}`);
-                const matchPaket = String(s.detail || '').match(/paket\s+pempek[^,]*\((\d+)x\)/gi);
-                if (matchPaket) {
-                    matchPaket.forEach(m => {
-                        const qm = m.match(/(\d+)x\)/i);
-                        paketDiscountTotal += 500 * (qm ? Number(qm[1]) : 1);
-                    });
+                if (!isBazzar) {
+                    const matchPaket = String(s.detail || '').match(/paket\s+pempek[^,]*\((\d+)x\)/gi);
+                    if (matchPaket) {
+                        matchPaket.forEach(m => {
+                            const qm = m.match(/(\d+)x\)/i);
+                            paketDiscountTotal += 500 * (qm ? Number(qm[1]) : 1);
+                        });
+                    }
                 }
             }
 
             const discountLines = [];
-            const satuanDiscount = (s.items && s.items.length > 0) ? Math.max(0, subtotalSatuan - Number(s.total || 0)) : 0;
-            if (satuanDiscount > 0) {
+            const satuanDiscount = (!isBazzar && s.items && s.items.length > 0) ? Math.max(0, subtotalSatuan - Number(s.total || 0)) : 0;
+            if (!isBazzar && satuanDiscount > 0) {
                 discountLines.push(`Diskon Pempek Satuan : -${formatRp(satuanDiscount)}`);
             }
-            if (paketDiscountTotal > 0) {
+            if (!isBazzar && paketDiscountTotal > 0) {
                 discountLines.push(`Diskon Paket Pempek : -${formatRp(paketDiscountTotal)} (termasuk di harga)`);
             }
 
@@ -2221,6 +2532,7 @@
                 '------------------------',
                 `No. Rumah : ${s.house}`,
                 `Tanggal   : ${new Date(s.date).toLocaleDateString('id-ID')}`,
+                `Metode    : ${s.paymentMethod || 'Cash'}`,
                 '------------------------',
                 ...itemLines,
                 '------------------------',
