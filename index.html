@@ -124,25 +124,31 @@
                                 <select id="newCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
                                     <option value="Pempek">Pempek (Satuan/Paket)</option>
                                     <option value="Jajanan">Jajanan</option>
+                                    <option value="Minuman">Minuman</option>
                                     <option value="Lainnya">Lainnya</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Dasar</label>
-                                <input type="number" id="newCost" min="0" step="any" required placeholder="2500" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Harga Beli (Rp)</label>
+                                <input type="number" id="newTotalBuyPrice" min="0" step="any" required placeholder="50000" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Barang (pcs)</label>
+                                <input type="number" id="newStock" min="1" step="1" required placeholder="20" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Modal / pcs</label>
+                                <input type="number" id="newCost" readonly placeholder="Otomatis" class="w-full rounded-xl border border-slate-200 bg-slate-100 text-slate-700 font-semibold px-3 py-2.5 text-sm outline-none cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual / pcs</label>
                                 <input type="number" id="newPrice" min="0" step="any" required placeholder="4000" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal</label>
-                                <input type="number" id="newStock" min="0" step="1" required placeholder="20" oninput="updateNewItemProfitPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
                             </div>
                         </div>
                         <div id="newProfitPreview" class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2">
+                            <span>Modal / pcs: <strong id="newCostPerPcsPreview">Rp 0</strong></span>
                             <span>Untung / pcs: <strong id="newProfitPerPcs">Rp 0</strong></span>
                             <span>Estimasi Total Untung: <strong id="newTotalProfit">Rp 0</strong></span>
                         </div>
@@ -1280,13 +1286,16 @@
 
         document.getElementById('formNewItem').addEventListener('submit', e => {
             e.preventDefault();
+            const totalBuyPrice = Number(document.getElementById('newTotalBuyPrice').value) || 0;
+            const stockQty = Number(document.getElementById('newStock').value) || 0;
+            const unitCost = stockQty > 0 ? Math.round(totalBuyPrice / stockQty) : 0;
             const newItem = {
                 id: 'itm-' + Date.now(),
                 name: document.getElementById('newName').value.trim(),
                 category: document.getElementById('newCategory').value,
-                cost: Number(document.getElementById('newCost').value),
+                cost: unitCost,
                 price: Number(document.getElementById('newPrice').value),
-                stock: Number(document.getElementById('newStock').value)
+                stock: stockQty
             };
             items.push(newItem);
             saveData();
@@ -1298,13 +1307,20 @@
         });
 
         function updateNewItemProfitPreview() {
-            const cost = Number(document.getElementById('newCost').value) || 0;
-            const price = Number(document.getElementById('newPrice').value) || 0;
+            const totalBuyPrice = Number(document.getElementById('newTotalBuyPrice').value) || 0;
             const stock = Number(document.getElementById('newStock').value) || 0;
+            const price = Number(document.getElementById('newPrice').value) || 0;
+            const cost = stock > 0 ? Math.round(totalBuyPrice / stock) : 0;
+
+            const costInput = document.getElementById('newCost');
+            if (costInput) costInput.value = stock > 0 && totalBuyPrice > 0 ? cost : '';
+
             const profitPerPcs = price - cost;
             const totalProfit = profitPerPcs * stock;
 
             const box = document.getElementById('newProfitPreview');
+            const costPreviewEl = document.getElementById('newCostPerPcsPreview');
+            if (costPreviewEl) costPreviewEl.textContent = formatRp(cost);
             document.getElementById('newProfitPerPcs').textContent = formatRp(profitPerPcs);
             document.getElementById('newTotalProfit').textContent = formatRp(totalProfit);
 
@@ -1962,7 +1978,6 @@
                 '------------------------',
                 `No. Rumah : ${sale.house}`,
                 `Tanggal   : ${new Date(sale.date).toLocaleDateString('id-ID')}`,
-                `Metode    : ${sale.paymentMethod}`,
                 '------------------------',
                 ...receiptItemLines,
                 '------------------------',
@@ -2113,7 +2128,7 @@
         }
 
         function markSalePaid(id) {
-            const s = sales.find(x => x.id === id);
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
             if (!s) return;
             s.paymentStatus = 'Lunas';
             saveData();
@@ -2123,13 +2138,24 @@
         }
 
         function markSaleUnpaid(id) {
-            const s = sales.find(x => x.id === id);
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
             if (!s) return;
             s.paymentStatus = 'Belum Bayar';
             saveData();
             syncToSheet({ type: 'update_payment_status', id: s.id, paymentStatus: 'Belum Bayar' });
             renderDashboard();
             showToast(`Status pesanan ${s.house} dikembalikan ke Belum Bayar!`);
+        }
+
+        function toggleSalePaymentStatus(id) {
+            const s = sales.find(x => String(x.id).trim() === String(id).trim());
+            if (!s) return;
+            const currentStatus = normalizeStatus(s.paymentStatus);
+            if (currentStatus === 'Belum Bayar') {
+                markSalePaid(s.id);
+            } else {
+                markSaleUnpaid(s.id);
+            }
         }
 
         function updateSalePaymentMethod(id, method) {
@@ -2342,8 +2368,8 @@
                     const status = normalizeStatus(s.paymentStatus);
                     const isUnpaid = status === 'Belum Bayar';
                     const badgeClass = isUnpaid
-                        ? 'bg-red-50 text-red-700 border-red-200'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                        ? 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
+                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200';
                     const method = s.paymentMethod || 'Cash';
                     const modeBadge = s.saleMode === 'bazzar'
                         ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold ml-1">Bazzar</span>'
@@ -2356,7 +2382,7 @@
                         <td class="px-4 py-3 text-right font-bold text-orange-600 whitespace-nowrap">${formatRp(s.total)}</td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             <div class="flex flex-col items-center gap-1">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${status}</span>
+                                <button type="button" onclick="toggleSalePaymentStatus('${s.id}')" title="Klik untuk ubah status pembayaran" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${badgeClass}">${status}</button>
                                 <select onchange="updateSalePaymentMethod('${s.id}', this.value)" class="text-[10px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer" title="Ubah metode pembayaran">
                                     <option value="Cash" ${method === 'Cash' ? 'selected' : ''}>Cash</option>
                                     <option value="Transfer" ${method === 'Transfer' ? 'selected' : ''}>Transfer</option>
@@ -2488,7 +2514,6 @@
         function reopenReceipt(id) {
             const s = sales.find(x => x.id === id);
             if (!s) return;
-            const isBazzar = (s.saleMode === 'bazzar') || String(s.house || '').trim().toLowerCase() === 'bazzar';
             const itemLines = [];
             let paketDiscountTotal = 0;
             let subtotalSatuan = 0;
@@ -2498,7 +2523,7 @@
                     const lineTotal = Number(c.price || 0) * Number(c.qty || 1);
                     subtotalSatuan += lineTotal;
                     itemLines.push(`- ${c.name} (${c.qty}x) = ${formatRp(lineTotal)}`);
-                    if (!isBazzar && (c.paketKey || /paket\s+pempek/i.test(String(c.name || '')))) {
+                    if (c.paketKey || /paket\s+pempek/i.test(String(c.name || ''))) {
                         const pDisc = 500 * Number(c.qty || 1);
                         paketDiscountTotal += pDisc;
                         itemLines.push(`  _(Sudah termasuk diskon paket Rp ${pDisc.toLocaleString('id-ID')})_`);
@@ -2506,23 +2531,21 @@
                 });
             } else {
                 itemLines.push(`- ${s.detail || 'Pesanan'}`);
-                if (!isBazzar) {
-                    const matchPaket = String(s.detail || '').match(/paket\s+pempek[^,]*\((\d+)x\)/gi);
-                    if (matchPaket) {
-                        matchPaket.forEach(m => {
-                            const qm = m.match(/(\d+)x\)/i);
-                            paketDiscountTotal += 500 * (qm ? Number(qm[1]) : 1);
-                        });
-                    }
+                const matchPaket = String(s.detail || '').match(/paket\s+pempek[^,]*\((\d+)x\)/gi);
+                if (matchPaket) {
+                    matchPaket.forEach(m => {
+                        const qm = m.match(/(\d+)x\)/i);
+                        paketDiscountTotal += 500 * (qm ? Number(qm[1]) : 1);
+                    });
                 }
             }
 
             const discountLines = [];
-            const satuanDiscount = (!isBazzar && s.items && s.items.length > 0) ? Math.max(0, subtotalSatuan - Number(s.total || 0)) : 0;
-            if (!isBazzar && satuanDiscount > 0) {
+            const satuanDiscount = (s.items && s.items.length > 0) ? Math.max(0, subtotalSatuan - Number(s.total || 0)) : 0;
+            if (satuanDiscount > 0) {
                 discountLines.push(`Diskon Pempek Satuan : -${formatRp(satuanDiscount)}`);
             }
-            if (!isBazzar && paketDiscountTotal > 0) {
+            if (paketDiscountTotal > 0) {
                 discountLines.push(`Diskon Paket Pempek : -${formatRp(paketDiscountTotal)} (termasuk di harga)`);
             }
 
@@ -2532,7 +2555,6 @@
                 '------------------------',
                 `No. Rumah : ${s.house}`,
                 `Tanggal   : ${new Date(s.date).toLocaleDateString('id-ID')}`,
-                `Metode    : ${s.paymentMethod || 'Cash'}`,
                 '------------------------',
                 ...itemLines,
                 '------------------------',
